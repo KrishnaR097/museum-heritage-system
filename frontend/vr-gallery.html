@@ -13,7 +13,7 @@
         body {
             margin: 0;
             overflow: hidden;
-            background: #faf8f5;
+            background: #1c1917;
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
         .vr-overlay {
@@ -29,27 +29,40 @@
             gap: 10px;
             flex-wrap: wrap;
         }
+        .vr-overlay-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
         .btn-exit {
             pointer-events: auto;
             background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(12px);
             color: #b45309;
-            padding: 9px 18px;
+            padding: 9px 16px;
             border-radius: 12px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 700;
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             text-decoration: none;
             border: 1.5px solid rgba(180, 83, 9, 0.32);
             box-shadow: 0 8px 24px rgba(28, 25, 23, 0.14);
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            cursor: pointer;
             transition: all 0.2s ease;
         }
         .btn-exit:hover {
             background: #fffbeb;
             border-color: #d97706;
             transform: translateY(-1px);
+        }
+        .btn-stereo-active {
+            background: #1c1917;
+            color: #fbbf24;
+            border-color: #d97706;
         }
         .btn-ar-switch {
             background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
@@ -111,11 +124,56 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+
+        /* Cardboard Dual-Lens Split-Screen Overlay Mask (shown only in Stereo VR Mode) */
+        #cardboard-mask {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            pointer-events: none;
+        }
+        #cardboard-mask.active {
+            display: block;
+        }
+        .lens-divider {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 6px;
+            transform: translateX(-50%);
+            background: #0c0a09;
+            box-shadow: 0 0 24px 12px #0c0a09;
+        }
+        .eye-frame {
+            position: absolute;
+            top: 4%;
+            bottom: 4%;
+            width: 46%;
+            border-radius: 42px;
+            box-shadow: 0 0 0 9999px rgba(12, 10, 9, 0.88);
+            border: 2px solid rgba(245, 158, 11, 0.35);
+        }
+        .eye-left { left: 2%; }
+        .eye-right { right: 2%; }
+        .gaze-dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            background: #ffffff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+        }
     </style>
 
     <script>
-        // Frame-rate independent slow turntable rotation (18 degrees/sec)
         let isSpinning = true;
+
+        // Frame-rate independent slow turntable rotation (18 degrees/sec)
         AFRAME.registerComponent('slow-turntable', {
             tick: function (time, timeDelta) {
                 if (!isSpinning || !timeDelta) return;
@@ -123,12 +181,111 @@
                 this.el.object3D.rotation.y += radPerSec * (timeDelta / 1000);
             }
         });
+
+        // Desktop & Mobile Cardboard Split-Screen Stereo Renderer + Floor Teleport Ring
+        AFRAME.registerComponent('cardboard-stereo-view', {
+            schema: {
+                enabled: { type: 'boolean', default: false },
+                eyeSeparation: { type: 'number', default: 0.064 }
+            },
+            init: function () {
+                this.stereoCam = new THREE.StereoCamera();
+                this.stereoCam.aspect = 0.5;
+                this.origRender = null;
+                this.hookRenderer();
+            },
+            hookRenderer: function () {
+                const sceneEl = this.el;
+                const setup = () => {
+                    const renderer = sceneEl.renderer;
+                    if (!renderer || this.origRender) return;
+                    this.origRender = renderer.render.bind(renderer);
+
+                    renderer.render = (scene, camera) => {
+                        if (!this.data.enabled) {
+                            renderer.setScissorTest(false);
+                            this.origRender(scene, camera);
+                            return;
+                        }
+
+                        const size = new THREE.Vector2();
+                        renderer.getSize(size);
+                        const halfW = Math.floor(size.x / 2);
+                        const fullH = size.y;
+
+                        camera.updateMatrixWorld();
+                        this.stereoCam.eyeSep = this.data.eyeSeparation;
+                        this.stereoCam.update(camera);
+
+                        renderer.setScissorTest(true);
+
+                        // Left Eye Viewport
+                        renderer.setViewport(0, 0, halfW, fullH);
+                        renderer.setScissor(0, 0, halfW, fullH);
+                        this.origRender(scene, this.stereoCam.cameraL);
+
+                        // Right Eye Viewport
+                        renderer.setViewport(halfW, 0, size.x - halfW, fullH);
+                        renderer.setScissor(halfW, 0, size.x - halfW, fullH);
+                        this.origRender(scene, this.stereoCam.cameraR);
+
+                        renderer.setScissorTest(false);
+                        renderer.setViewport(0, 0, size.x, fullH);
+                    };
+                };
+
+                if (sceneEl.renderer) setup();
+                else sceneEl.addEventListener('renderstart', setup);
+            }
+        });
+
+        // Golden Floor Teleport Ring (Click or Gaze-Fuse on Floor Grid to Teleport)
+        AFRAME.registerComponent('floor-teleport', {
+            init: function () {
+                const ring = document.getElementById('teleport-ring');
+                const rig = document.getElementById('camera-rig');
+
+                this.el.addEventListener('mousemove', (evt) => {
+                    if (evt.detail && evt.detail.intersection && ring) {
+                        const pt = evt.detail.intersection.point;
+                        ring.setAttribute('position', `${pt.x} 0.02 ${pt.z}`);
+                        ring.setAttribute('visible', true);
+                    }
+                });
+
+                this.el.addEventListener('mouseleave', () => {
+                    if (ring) ring.setAttribute('visible', false);
+                });
+
+                this.el.addEventListener('click', (evt) => {
+                    if (evt.detail && evt.detail.intersection && rig) {
+                        const pt = evt.detail.intersection.point;
+                        // Keep minimum safe distance from central pedestal
+                        const dist = Math.hypot(pt.x, pt.z + 3.2);
+                        if (dist > 1.25) {
+                            rig.setAttribute('position', `${pt.x} 1.55 ${pt.z}`);
+                        }
+                    }
+                });
+            }
+        });
     </script>
 </head>
 <body>
+    <!-- Cardboard Dual-Lens Overlay -->
+    <div id="cardboard-mask">
+        <div class="eye-frame eye-left"><div class="gaze-dot"></div></div>
+        <div class="lens-divider"></div>
+        <div class="eye-frame eye-right"><div class="gaze-dot"></div></div>
+    </div>
+
     <div class="vr-overlay">
         <a href="index.html" class="btn-exit">← Exit Virtual Gallery</a>
-        <a id="ar-switch-link" href="ar-viewer.html?id=2" class="btn-exit btn-ar-switch">📱 Switch to AR View →</a>
+        <div class="vr-overlay-right">
+            <button type="button" class="btn-exit" id="stereoBtn" onclick="toggleCardboardVR()">🥽 Cardboard Split-Screen VR</button>
+            <button type="button" class="btn-exit" id="skySwitchBtn" onclick="switchPanorama()">🏛️ 360° Hall (1/2)</button>
+            <a id="ar-switch-link" href="ar-viewer.html?id=2" class="btn-exit btn-ar-switch">📱 Switch to AR View →</a>
+        </div>
     </div>
 
     <div class="vr-controls">
@@ -138,28 +295,35 @@
         <button class="nav-btn nav-btn-secondary" id="spinBtn" onclick="toggleSpin()">⏸ Pause</button>
     </div>
 
-    <a-scene embedded style="height: 100vh; width: 100vw;">
+    <a-scene id="vr-scene" cardboard-stereo-view="enabled: false" embedded style="height: 100vh; width: 100vw;">
         <!-- 360 Panorama Room Background -->
-        <a-sky src="/public/images/museum_360.jpg" rotation="0 -90 0"></a-sky>
+        <a-sky id="hall-sky" src="/public/images/museum_360.jpg" rotation="0 -90 0"></a-sky>
 
-        <!-- Ivory Marble & Antique Gold Pedestal Stand (Top surface sits at y = 0.39) -->
-        <a-cylinder position="0 -0.15 -3.2" radius="0.8" height="1.0" color="#f5f0e6" material="roughness: 0.45" shadow></a-cylinder>
-        <a-cylinder position="0 0.36 -3.2" radius="0.84" height="0.05" color="#d97706" material="metalness: 0.6; roughness: 0.25"></a-cylinder>
+        <!-- Interactive Floor Grid + Golden Teleport Ring (Click floor to move around statue) -->
+        <a-plane class="teleportable" floor-teleport position="0 0 -1.5" rotation="-90 0 0" width="14" height="14"
+                 material="color: #d97706; opacity: 0.08; transparent: true"></a-plane>
+        <a-ring id="teleport-ring" visible="false" position="0 0.02 0" rotation="-90 0 0"
+                radius-inner="0.28" radius-outer="0.36" color="#fbbf24"
+                material="shader: flat; opacity: 0.9"></a-ring>
+
+        <!-- Ivory Marble & Antique Gold Pedestal Stand -->
+        <a-cylinder position="0 0.5 -3.2" radius="0.8" height="1.0" color="#f5f0e6" material="roughness: 0.45" shadow></a-cylinder>
+        <a-cylinder position="0 1.02 -3.2" radius="0.84" height="0.05" color="#d97706" material="metalness: 0.6; roughness: 0.25"></a-cylinder>
 
         <!-- Centered Turntable Stage Directly on Top of the Pedestal -->
-        <a-entity id="model-stage" position="0 0.39 -3.2" slow-turntable>
+        <a-entity id="model-stage" position="0 1.05 -3.2" slow-turntable>
             <a-entity id="vr-model"></a-entity>
         </a-entity>
 
         <!-- Alabaster & Gold Curatorial Plaque Above Sculpture -->
-        <a-plane position="0 2.15 -3.21" width="2.64" height="0.58" color="#d97706"></a-plane>
+        <a-plane position="0 2.75 -3.21" width="2.76" height="0.62" color="#d97706"></a-plane>
         <a-text id="vr-plaque"
                 value="Loading Exhibit..."
-                position="0 2.15 -3.2"
+                position="0 2.75 -3.2"
                 align="center"
                 color="#1c1917"
                 width="3.2"
-                geometry="primitive: plane; height: 0.52; width: 2.58"
+                geometry="primitive: plane; height: 0.56; width: 2.70"
                 material="color: #fffbeb; opacity: 0.96">
         </a-text>
 
@@ -167,19 +331,57 @@
         <a-light type="ambient" color="#fffbeb" intensity="0.95"></a-light>
         <a-light type="directional" position="2 4 3" intensity="1.2"></a-light>
 
-        <!-- Fixed-Position 360° Look Camera -->
-        <a-entity position="0 1.55 0">
-            <a-camera look-controls="reverseMouseDrag: false" wasd-controls="enabled: false"></a-camera>
+        <!-- Camera Rig with Mouse/Touch Raycaster + Gaze Cursor -->
+        <a-entity id="camera-rig" position="0 1.55 0">
+            <a-camera look-controls="reverseMouseDrag: false" wasd-controls="acceleration: 20">
+                <a-cursor fuse="true" fuse-timeout="1400"
+                          raycaster="objects: .teleportable"
+                          material="color: #fbbf24; shader: flat"
+                          geometry="primitive: ring; radiusInner: 0.008; radiusOuter: 0.014"></a-cursor>
+            </a-camera>
         </a-entity>
     </a-scene>
 
     <script>
         let artifacts = [];
         let currentIndex = 0;
+        let isStereoMode = false;
         const visitor = JSON.parse(localStorage.getItem('museum_visitor') || 'null');
+
+        const panoramas = [
+            { label: '360° Hall (1/2)', src: '/public/images/museum_360.jpg' },
+            { label: '360° Hall (2/2)', src: '/public/images/penguin_museum_4k.jpg' }
+        ];
+        let currentSkyIdx = 0;
 
         const modelEl = document.getElementById('vr-model');
         const stageEl = document.getElementById('model-stage');
+
+        function toggleCardboardVR() {
+            isStereoMode = !isStereoMode;
+            const sceneEl = document.getElementById('vr-scene');
+            const maskEl = document.getElementById('cardboard-mask');
+            const btnEl = document.getElementById('stereoBtn');
+
+            sceneEl.setAttribute('cardboard-stereo-view', `enabled: ${isStereoMode}`);
+            maskEl.classList.toggle('active', isStereoMode);
+            btnEl.classList.toggle('btn-stereo-active', isStereoMode);
+            btnEl.textContent = isStereoMode ? '✕ Exit Cardboard VR' : '🥽 Cardboard Split-Screen VR';
+        }
+
+        function switchPanorama() {
+            currentSkyIdx = (currentSkyIdx + 1) % panoramas.length;
+            const activeHall = panoramas[currentSkyIdx];
+            document.getElementById('hall-sky').setAttribute('src', activeHall.src);
+            document.getElementById('skySwitchBtn').textContent = `🏛️ ${activeHall.label}`;
+        }
+
+        function resolveModelUrl(rawPath) {
+            if (!rawPath) return '';
+            if (rawPath.startsWith('/public/')) return rawPath;
+            if (rawPath.startsWith('public/')) return `/${rawPath}`;
+            return `/public/${rawPath.replace(/^\/+/, '')}`;
+        }
 
         // Measure in isolated local space and center on pedestal
         modelEl.addEventListener('model-loaded', () => {
@@ -238,15 +440,19 @@
         function showExhibit(idx) {
             if (!artifacts || artifacts.length === 0) return;
             const item = artifacts[idx];
+            const modelUrl = resolveModelUrl(item.file_path);
 
             modelEl.removeAttribute('gltf-model');
-            setTimeout(() => {
-                modelEl.setAttribute('gltf-model', `/public/${item.file_path}`);
-            }, 30);
+            if (modelUrl) {
+                setTimeout(() => {
+                    modelEl.setAttribute('gltf-model', modelUrl);
+                }, 30);
+            }
 
+            const arStatusText = modelUrl ? 'WebAR & 3D Active' : 'Catalog Archive';
             document.getElementById('vr-plaque').setAttribute(
                 'value',
-                `${item.title}\n${item.era_name || 'Historical Relic'} (${item.origin_region || 'India'})`
+                `${item.title}\n${item.era_name || 'Historical Relic'} (${item.origin_region || 'India'}) • ${arStatusText}`
             );
             document.getElementById('hud-counter').textContent = `${idx + 1} / ${artifacts.length}: ${item.title}`;
             document.getElementById('ar-switch-link').href = `ar-viewer.html?id=${item.artifact_id}`;
