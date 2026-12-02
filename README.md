@@ -1,4 +1,4 @@
-# 🏛️ Imperial Heritage Museum — AR/VR Archaeological Archive
+# 🏛️ AR/VR-Based Museum and Heritage Management System
 
 An integrated relational database and browser-based spatial computing platform built for the **Database Management Systems (CD252IA)** course at **RV College of Engineering®, Bengaluru (Dept. of CSE — AI & ML)**.
 
