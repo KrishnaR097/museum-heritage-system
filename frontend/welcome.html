@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imperial Heritage Museum — AR/VR Archaeological Archive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-alabaster: #faf8f5;
+            --card-white: rgba(255, 255, 255, 0.94);
+            --gold-bright: #d97706;
+            --gold-rich: #b45309;
+            --gold-deep: #78350f;
+            --text-ink: #1c1917;
+            --text-muted: #57534e;
+            --border-gold: rgba(180, 83, 9, 0.22);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.14), transparent 55%),
+                linear-gradient(155deg, #ffffff 0%, #f8f3ea 52%, #efe6d5 100%);
+            color: var(--text-ink);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Subtle Architectural Lattice */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(180, 83, 9, 0.1) 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Centered Sunburst Mandala Halo Behind Hero */
+        .mandala-bg {
+            position: fixed;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 680px;
+            height: 680px;
+            border-radius: 50%;
+            border: 1px dashed rgba(180, 83, 9, 0.16);
+            pointer-events: none;
+            animation: spinSlow 120s linear infinite;
+            z-index: 0;
+        }
+        .mandala-bg::before {
+            content: '';
+            position: absolute;
+            inset: 45px;
+            border-radius: 50%;
+            border: 1px solid rgba(217, 119, 6, 0.12);
+        }
+        @keyframes spinSlow {
+            from { transform: translateX(-50%) rotate(0deg); }
+            to { transform: translateX(-50%) rotate(360deg); }
+        }
+
+        /* Header */
+        header {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-gold);
+        }
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-ink);
+        }
+        .brand-emblem {
+            background: linear-gradient(135deg, #f59e0b, #b45309);
+            color: #fff;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            box-shadow: 0 6px 16px rgba(180, 83, 9, 0.25);
+        }
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .brand-text strong {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: 0.4px;
+            line-height: 1.15;
+        }
+        .brand-text small {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            color: var(--gold-rich);
+            text-transform: uppercase;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.4rem;
+        }
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: color 0.18s;
+        }
+        .nav-link:hover { color: var(--gold-rich); }
+        @media (max-width: 720px) { .nav-link { display: none; } }
+
+        .login-dropdown { position: relative; }
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+            color: #fff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(217, 119, 6, 0.25);
+            transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn-gold:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(217, 119, 6, 0.35);
+            filter: brightness(1.03);
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 50px;
+            width: 255px;
+            background: #ffffff;
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            box-shadow: 0 22px 48px rgba(28, 25, 23, 0.15);
+            overflow: hidden;
+            z-index: 30;
+        }
+        .dropdown-menu.open { display: block; animation: fadeDown 0.2s ease; }
+        @keyframes fadeDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+        .dropdown-menu a {
+            display: block;
+            padding: 14px 16px;
+            text-decoration: none;
+            color: var(--text-ink);
+            font-weight: 700;
+            font-size: 0.88rem;
+            border-bottom: 1px solid #f5f5f4;
+            transition: background 0.15s;
+        }
+        .dropdown-menu a:last-child { border-bottom: none; }
+        .dropdown-menu a:hover { background: #fffbeb; color: var(--gold-rich); }
+        .dropdown-menu a small { display: block; color: var(--text-muted); font-weight: 500; font-size: 0.75rem; margin-top: 2px; }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            z-index: 2;
+            max-width: 960px;
+            margin: 3.6rem auto 2.2rem;
+            padding: 0 1.5rem;
+            text-align: center;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fffbeb;
+            color: var(--gold-rich);
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            padding: 6px 18px;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08);
+        }
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.1rem, 4.5vw, 3.35rem);
+            font-weight: 800;
+            line-height: 1.14;
+            margin-bottom: 1.1rem;
+            color: #1c1917;
+        }
+        .hero p {
+            max-width: 660px;
+            margin: 0 auto 2rem;
+            color: var(--text-muted);
+            font-size: 1.02rem;
+            line-height: 1.65;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--gold-rich);
+            border: 1.5px solid rgba(217, 119, 6, 0.45);
+            padding: 11px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-outline:hover {
+            background: #fffbeb;
+            border-color: var(--gold-bright);
+            transform: translateY(-1px);
+        }
+
+        /* Royal Divider Ornament */
+        .ornament-divider {
+            position: relative;
+            z-index: 2;
+            max-width: 480px;
+            margin: 1rem auto 2.4rem;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: var(--gold-rich);
+            font-size: 0.85rem;
+            opacity: 0.75;
+        }
+        .ornament-divider span {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(180, 83, 9, 0.45), transparent);
+        }
+
+        /* 4-Column Symmetrical Feature Grid */
+        .features {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto 3.5rem;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.35rem;
+        }
+        @media (max-width: 1024px) { .features { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 580px) { .features { grid-template-columns: 1fr; } }
+
+        .f-card {
+            background: var(--card-white);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-gold);
+            border-radius: 22px;
+            padding: 1.75rem 1.55rem;
+            box-shadow: 0 14px 34px rgba(28, 25, 23, 0.05);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .f-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 24px; right: 24px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #f59e0b, transparent);
+            opacity: 0;
+            transition: opacity 0.22s ease;
+        }
+        .f-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 22px 44px rgba(180, 83, 9, 0.12);
+            border-color: rgba(217, 119, 6, 0.42);
+        }
+        .f-card:hover::before { opacity: 1; }
+
+        .f-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border: 1px solid rgba(217, 119, 6, 0.28);
+            color: var(--gold-rich);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            margin-bottom: 1.1rem;
+        }
+        .f-card h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            color: var(--text-ink);
+        }
+        .f-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.58;
+        }
+
+        footer {
+            position: relative;
+            z-index: 2;
+            margin-top: auto;
+            border-top: 1px solid var(--border-gold);
+            background: rgba(255, 255, 255, 0.72);
+            text-align: center;
+            padding: 1.25rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="mandala-bg"></div>
+
+    <header>
+        <div class="header-inner">
+            <a href="welcome.html" class="brand">
+                <span class="brand-emblem">❖</span>
+                <div class="brand-text">
+                    <strong>IMPERIAL HERITAGE ARCHIVE</strong>
+                    <small>RVCE • CSE (AI &amp; ML) Digital Museum</small>
+                </div>
+            </a>
+
+            <div class="nav-right">
+                <a href="index.html" class="nav-link">3D/AR Catalog</a>
+                <a href="vr-gallery.html" class="nav-link">360° VR Hall</a>
+                <div class="login-dropdown">
+                    <button class="btn-gold" onclick="document.getElementById('portalMenu').classList.toggle('open')">
+                        ⇥ Portal Access ▾
+                    </button>
+                    <div class="dropdown-menu" id="portalMenu">
+                        <a href="visitor-login.html">
+                            ❖ Visitor Explorer Pass
+                            <small>OTP &amp; password sign in to gallery</small>
+                        </a>
+                        <a href="admin-login.html">
+                            🛡️ Curator Admin Vault
+                            <small>Manage 3D exhibits &amp; audit logs</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <span class="pill">❖ BCNF Relational DBMS • WebAR &amp; 360° VR</span>
+        <h1>Preserving Sacred Indian Heritage in Interactive 3D</h1>
+        <p>Explore Chola bronzes and Vijayanagara stone sculptures through spatial WebAR inspection, 360° panoramic museum halls, and a normalized 11-entity MySQL telemetry engine.</p>
+        <div class="hero-actions">
+            <a href="visitor-login.html" class="btn-gold" style="text-decoration:none;">Enter as Visitor Explorer →</a>
+            <a href="index.html" class="btn-outline">Explore Public Gallery</a>
+            <a href="admin-login.html" class="btn-outline">Curator Admin Login</a>
+        </div>
+    </section>
+
+    <div class="ornament-divider">
+        <span></span>❖<span></span>
+    </div>
+
+    <section class="features">
+        <div class="f-card">
+            <div class="f-icon">🗿</div>
+            <h3>WebAR Relic Inspection</h3>
+            <p>Rotate, zoom, and project museum-grade 3D GLB sculptures into your physical room with live dwell-time telemetry triggers.</p>
+        </div>
+        <div class="f-card">
+            <div class="f-icon">🏛️</div>
+            <h3>360° Virtual Sanctuary</h3>
+            <p>Step inside photorealistic Indian museum galleries with interactive spatial pedestals and synthesized audio narration.</p>
+        </div>
+        <div class="f-card">
+            <div class="f-icon">🗄️</div>
+            <h3>BCNF MySQL Architecture</h3>
+            <p>Powered by automated SQL triggers, concurrency-safe tour booking procedures, and conservation audit trails.</p>
+        </div>
+        <div class="f-card">
+            <div class="f-icon">🔐</div>
+            <h3>OTP-Verified Identity</h3>
+            <p>Real-time email domain verification, salted password hashing, and 6-digit OTP authentication protect visitor passes.</p>
+        </div>
+    </section>
+
+    <footer>
+        RV College of Engineering®, Bengaluru • Dept. of CSE (AI &amp; ML) • AR/VR Heritage Museum Archive
+    </footer>
+
+    <script>
+        window.addEventListener('click', (e) => {
+            if (!e.target.closest('.login-dropdown')) {
+                document.getElementById('portalMenu').classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Reality Museum Walkthrough — Imperial Heritage Museum</title>
+    <!-- A-Frame VR Framework -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #faf8f5;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .vr-overlay {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 9999;
+            pointer-events: none;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-exit {
+            pointer-events: auto;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            color: #b45309;
+            padding: 9px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            text-decoration: none;
+            border: 1.5px solid rgba(180, 83, 9, 0.32);
+            box-shadow: 0 8px 24px rgba(28, 25, 23, 0.14);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .btn-exit:hover {
+            background: #fffbeb;
+            border-color: #d97706;
+            transform: translateY(-1px);
+        }
+        .btn-ar-switch {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+            color: #ffffff;
+            border: none;
+        }
+        .btn-ar-switch:hover {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 55%, #92400e 100%);
+            color: #ffffff;
+        }
+
+        .vr-controls {
+            pointer-events: auto;
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(180, 83, 9, 0.3);
+            border-radius: 999px;
+            padding: 9px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1c1917;
+            box-shadow: 0 14px 36px rgba(28, 25, 23, 0.18);
+            max-width: 94vw;
+        }
+        .nav-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            border: none;
+            padding: 7px 15px;
+            border-radius: 999px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.84rem;
+            white-space: nowrap;
+            transition: opacity 0.18s, transform 0.18s;
+        }
+        .nav-btn-secondary {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1px solid rgba(217, 119, 6, 0.4);
+        }
+        .nav-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        #hud-counter {
+            font-family: 'Cinzel', serif;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #1c1917;
+            min-width: 195px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+
+    <script>
+        // Frame-rate independent slow turntable rotation (18 degrees/sec)
+        let isSpinning = true;
+        AFRAME.registerComponent('slow-turntable', {
+            tick: function (time, timeDelta) {
+                if (!isSpinning || !timeDelta) return;
+                const radPerSec = THREE.MathUtils.degToRad(18);
+                this.el.object3D.rotation.y += radPerSec * (timeDelta / 1000);
+            }
+        });
+    </script>
+</head>
+<body>
+    <div class="vr-overlay">
+        <a href="index.html" class="btn-exit">← Exit Virtual Gallery</a>
+        <a id="ar-switch-link" href="ar-viewer.html?id=2" class="btn-exit btn-ar-switch">📱 Switch to AR View →</a>
+    </div>
+
+    <div class="vr-controls">
+        <button class="nav-btn" onclick="changeExhibit(-1)">◀ Prev</button>
+        <span id="hud-counter">Loading Exhibits...</span>
+        <button class="nav-btn" onclick="changeExhibit(1)">Next ▶</button>
+        <button class="nav-btn nav-btn-secondary" id="spinBtn" onclick="toggleSpin()">⏸ Pause</button>
+    </div>
+
+    <a-scene embedded style="height: 100vh; width: 100vw;">
+        <!-- 360 Panorama Room Background -->
+        <a-sky src="/public/images/museum_360.jpg" rotation="0 -90 0"></a-sky>
+
+        <!-- Ivory Marble & Antique Gold Pedestal Stand (Top surface sits at y = 0.39) -->
+        <a-cylinder position="0 -0.15 -3.2" radius="0.8" height="1.0" color="#f5f0e6" material="roughness: 0.45" shadow></a-cylinder>
+        <a-cylinder position="0 0.36 -3.2" radius="0.84" height="0.05" color="#d97706" material="metalness: 0.6; roughness: 0.25"></a-cylinder>
+
+        <!-- Centered Turntable Stage Directly on Top of the Pedestal -->
+        <a-entity id="model-stage" position="0 0.39 -3.2" slow-turntable>
+            <a-entity id="vr-model"></a-entity>
+        </a-entity>
+
+        <!-- Alabaster & Gold Curatorial Plaque Above Sculpture -->
+        <a-plane position="0 2.15 -3.21" width="2.64" height="0.58" color="#d97706"></a-plane>
+        <a-text id="vr-plaque"
+                value="Loading Exhibit..."
+                position="0 2.15 -3.2"
+                align="center"
+                color="#1c1917"
+                width="3.2"
+                geometry="primitive: plane; height: 0.52; width: 2.58"
+                material="color: #fffbeb; opacity: 0.96">
+        </a-text>
+
+        <!-- Studio Lighting Rig -->
+        <a-light type="ambient" color="#fffbeb" intensity="0.95"></a-light>
+        <a-light type="directional" position="2 4 3" intensity="1.2"></a-light>
+
+        <!-- Fixed-Position 360° Look Camera -->
+        <a-entity position="0 1.55 0">
+            <a-camera look-controls="reverseMouseDrag: false" wasd-controls="enabled: false"></a-camera>
+        </a-entity>
+    </a-scene>
+
+    <script>
+        let artifacts = [];
+        let currentIndex = 0;
+        const visitor = JSON.parse(localStorage.getItem('museum_visitor') || 'null');
+
+        const modelEl = document.getElementById('vr-model');
+        const stageEl = document.getElementById('model-stage');
+
+        // Measure in isolated local space and center on pedestal
+        modelEl.addEventListener('model-loaded', () => {
+            const rawMesh = modelEl.getObject3D('mesh');
+            if (!rawMesh) return;
+
+            const tempContainer = new THREE.Group();
+            rawMesh.position.set(0, 0, 0);
+            rawMesh.rotation.set(0, 0, 0);
+            rawMesh.scale.set(1, 1, 1);
+            tempContainer.add(rawMesh);
+            tempContainer.updateMatrixWorld(true);
+
+            const box = new THREE.Box3().setFromObject(rawMesh);
+            const size = new THREE.Vector3();
+            const center = new THREE.Vector3();
+            box.getSize(size);
+            box.getCenter(center);
+
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const targetHeight = 1.45;
+            const normScale = maxDim > 0 ? (targetHeight / maxDim) : 1;
+
+            rawMesh.position.set(-center.x, -box.min.y, -center.z);
+
+            const normalizedPivot = new THREE.Group();
+            normalizedPivot.scale.set(normScale, normScale, normScale);
+            normalizedPivot.add(rawMesh);
+
+            modelEl.setObject3D('mesh', normalizedPivot);
+            stageEl.object3D.rotation.y = 0;
+        });
+
+        function toggleSpin() {
+            isSpinning = !isSpinning;
+            document.getElementById('spinBtn').textContent = isSpinning ? '⏸ Pause' : '▶ Spin';
+        }
+
+        async function initGallery() {
+            try {
+                const res = await fetch('/api/artifacts');
+                artifacts = await res.json();
+
+                const urlId = new URLSearchParams(window.location.search).get('id');
+                if (urlId && artifacts.length > 0) {
+                    const foundIdx = artifacts.findIndex(a => String(a.artifact_id) === String(urlId));
+                    if (foundIdx !== -1) currentIndex = foundIdx;
+                }
+                showExhibit(currentIndex);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('hud-counter').textContent = 'Error loading VR exhibits';
+            }
+        }
+
+        function showExhibit(idx) {
+            if (!artifacts || artifacts.length === 0) return;
+            const item = artifacts[idx];
+
+            modelEl.removeAttribute('gltf-model');
+            setTimeout(() => {
+                modelEl.setAttribute('gltf-model', `/public/${item.file_path}`);
+            }, 30);
+
+            document.getElementById('vr-plaque').setAttribute(
+                'value',
+                `${item.title}\n${item.era_name || 'Historical Relic'} (${item.origin_region || 'India'})`
+            );
+            document.getElementById('hud-counter').textContent = `${idx + 1} / ${artifacts.length}: ${item.title}`;
+            document.getElementById('ar-switch-link').href = `ar-viewer.html?id=${item.artifact_id}`;
+
+            fetch('/api/interactions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    visitor_id: visitor ? visitor.visitor_id : 1,
+                    artifact_id: item.artifact_id,
+                    mode: 'VR_EXHIBIT',
+                    dwell_time: 45
+                })
+            }).catch(console.error);
+        }
+
+        function changeExhibit(direction) {
+            if (!artifacts.length) return;
+            currentIndex = (currentIndex + direction + artifacts.length) % artifacts.length;
+            showExhibit(currentIndex);
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') changeExhibit(-1);
+            if (e.key === 'ArrowRight') changeExhibit(1);
+        });
+
+        initGallery();
+    </script>
+</body>
+</html>

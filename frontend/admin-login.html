@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curator Admin Login — Imperial Heritage Museum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-alabaster: #faf8f5;
+            --card-white: rgba(255, 255, 255, 0.96);
+            --gold-bright: #d97706;
+            --gold-rich: #b45309;
+            --gold-deep: #78350f;
+            --text-ink: #1c1917;
+            --text-muted: #57534e;
+            --border-gold: rgba(180, 83, 9, 0.24);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #f7f2e8 50%, #efe7d8 100%);
+            color: var(--text-ink);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Subtle Architectural Heritage Lattice */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(180, 83, 9, 0.12) 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Rotating Decorative Mandala Ring */
+        .heritage-ring {
+            position: fixed;
+            width: 540px;
+            height: 540px;
+            border-radius: 50%;
+            border: 1.5px dashed rgba(180, 83, 9, 0.2);
+            pointer-events: none;
+            z-index: 1;
+            animation: slowSpin 100s linear infinite;
+        }
+        .heritage-ring::before {
+            content: '';
+            position: absolute;
+            inset: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(217, 119, 6, 0.15);
+        }
+        @keyframes slowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 2;
+            background: var(--card-white);
+            backdrop-filter: blur(18px);
+            width: 440px;
+            max-width: 100%;
+            border-radius: 26px;
+            border: 1px solid var(--border-gold);
+            padding: 2.6rem 2.2rem 2.2rem 2.2rem;
+            box-shadow:
+                0 25px 60px rgba(28, 25, 23, 0.09),
+                0 6px 20px rgba(180, 83, 9, 0.06),
+                inset 0 1px 0 #ffffff;
+            text-align: center;
+        }
+
+        .top-accent-bar {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 130px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #d97706, #f59e0b, #d97706, transparent);
+            border-radius: 0 0 6px 6px;
+        }
+
+        .home-btn {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 38px;
+            height: 38px;
+            border: 1px solid rgba(180, 83, 9, 0.25);
+            border-radius: 10px;
+            background: #fffbeb;
+            color: var(--gold-rich);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.05rem;
+            transition: all 0.2s;
+        }
+        .home-btn:hover {
+            background: #fef3c7;
+            transform: translateY(-1px);
+        }
+
+        .avatar-circle {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, #78350f, #b45309);
+            color: #ffffff;
+            border: 2px solid #fde68a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem auto;
+            box-shadow: 0 10px 24px rgba(180, 83, 9, 0.25);
+        }
+
+        .badge-tag {
+            display: inline-block;
+            background: #fef3c7;
+            color: var(--gold-rich);
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+            margin-bottom: 0.55rem;
+        }
+
+        h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--text-ink);
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin-bottom: 0.3rem;
+        }
+        .subtext {
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            margin-bottom: 1.65rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1.05rem;
+            display: flex;
+            align-items: center;
+            border: 1.5px solid #e7e5e4;
+            border-radius: 11px;
+            padding: 0 13px;
+            background: #fcfaf7;
+            transition: all 0.2s;
+        }
+        .input-group:focus-within {
+            background: #ffffff;
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.14);
+        }
+        .input-icon {
+            color: var(--gold-rich);
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+        .input-group input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            outline: none;
+            padding: 13px 4px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.93rem;
+            font-weight: 500;
+            color: var(--text-ink);
+        }
+        .input-group input::placeholder {
+            color: #a8a29e;
+            font-weight: 400;
+        }
+        .eye-btn {
+            background: none;
+            border: none;
+            color: var(--gold-rich);
+            cursor: pointer;
+            font-size: 1.05rem;
+            padding: 4px;
+        }
+
+        /* Alabaster & Brass CAPTCHA Row */
+        .captcha-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 11px;
+            margin-bottom: 1.4rem;
+            align-items: center;
+        }
+        .captcha-box {
+            background: repeating-linear-gradient(
+                -45deg,
+                #fef3c7,
+                #fef3c7 8px,
+                #fffbeb 8px,
+                #fffbeb 16px
+            );
+            border: 1.5px dashed #d97706;
+            border-radius: 11px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px;
+            user-select: none;
+        }
+        .captcha-text {
+            font-family: "Courier New", monospace;
+            font-size: 1.22rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: #78350f;
+            text-decoration: line-through;
+            text-decoration-color: #dc2626;
+            flex: 1;
+            text-align: center;
+        }
+        .refresh-btn {
+            background: #ffffff;
+            border: 1px solid rgba(180, 83, 9, 0.3);
+            border-radius: 7px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--gold-rich);
+            transition: background 0.18s;
+        }
+        .refresh-btn:hover { background: #fef3c7; }
+
+        .captcha-input {
+            width: 100%;
+            height: 48px;
+            border: 1.5px solid #e7e5e4;
+            border-radius: 11px;
+            background: #fcfaf7;
+            padding: 0 13px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.93rem;
+            color: var(--text-ink);
+            outline: none;
+            transition: all 0.2s;
+        }
+        .captcha-input::placeholder { color: #a8a29e; }
+        .captcha-input:focus {
+            background: #ffffff;
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.14);
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            padding: 13.5px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 24px rgba(217, 119, 6, 0.28);
+            transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+        }
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px rgba(217, 119, 6, 0.36);
+            filter: brightness(1.04);
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 12px;
+            min-height: 20px;
+        }
+
+        .divider-ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 1.2rem;
+            color: #a8a29e;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+        }
+        .divider-ornament span {
+            height: 1px;
+            flex: 1;
+            background: linear-gradient(90deg, transparent, #d6d3d1, transparent);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="heritage-ring"></div>
+
+    <div class="login-card">
+        <div class="top-accent-bar"></div>
+        <a href="welcome.html" class="home-btn" title="Back to Home">🏠</a>
+
+        <div class="avatar-circle">👤</div>
+        <div><span class="badge-tag">❖ Curator Vault Access</span></div>
+        <h2>Curator Admin Login</h2>
+        <p class="subtext">Sign in with your official museum archivist credentials</p>
+
+        <form autocomplete="off" onsubmit="handleAdminLogin(event)">
+            <div class="input-group">
+                <span class="input-icon">👤</span>
+                <input type="text" id="adminUser" name="curator_user_field_x1"
+                       placeholder="User Name*" required autocomplete="new-password"
+                       readonly onfocus="this.removeAttribute('readonly');">
+            </div>
+
+            <div class="input-group">
+                <span class="input-icon">🔒</span>
+                <input type="password" id="adminPass" name="curator_pass_field_x2"
+                       placeholder="Password*" required autocomplete="new-password"
+                       readonly onfocus="this.removeAttribute('readonly');">
+                <button type="button" class="eye-btn" onclick="togglePassword()" title="Show/Hide Password">👁️</button>
+            </div>
+
+            <div class="captcha-row">
+                <div class="captcha-box">
+                    <span class="captcha-text" id="captchaCode">mrb6Fl</span>
+                    <button type="button" class="refresh-btn" onclick="generateCaptcha()" title="Refresh CAPTCHA">↻</button>
+                </div>
+                <input type="text" class="captcha-input" id="captchaInput" name="curator_captcha_x3"
+                       placeholder="Enter CAPTCHA*" required autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn-submit">⇥ Unlock Curator Dashboard</button>
+            <div class="error-msg" id="errorMsg"></div>
+        </form>
+
+        <div class="divider-ornament">
+            <span></span>OFFICIAL CURATOR PORTAL<span></span>
+        </div>
+    </div>
+
+    <script>
+        const ALLOWED_ADMINS = {
+            'krishna': '1234',
+            'dhanush': '4321'
+        };
+
+        let currentCaptcha = '';
+
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            currentCaptcha = code;
+            document.getElementById('captchaCode').textContent = code;
+            document.getElementById('captchaInput').value = '';
+        }
+
+        function togglePassword() {
+            const passInput = document.getElementById('adminPass');
+            passInput.removeAttribute('readonly');
+            passInput.type = passInput.type === 'password' ? 'text' : 'password';
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('adminUser').value.trim().toLowerCase();
+            const password = document.getElementById('adminPass').value.trim();
+            const captchaVal = document.getElementById('captchaInput').value.trim();
+            const errorDiv = document.getElementById('errorMsg');
+
+            if (captchaVal !== currentCaptcha) {
+                errorDiv.textContent = 'Invalid CAPTCHA. Please try again.';
+                generateCaptcha();
+                return;
+            }
+
+            if (ALLOWED_ADMINS[username] && ALLOWED_ADMINS[username] === password) {
+                localStorage.setItem('museum_admin', JSON.stringify({
+                    role: 'admin',
+                    username: username,
+                    loginTime: new Date().toISOString()
+                }));
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                errorDiv.textContent = 'Invalid Official User Name or Password.';
+                generateCaptcha();
+            }
+        }
+
+        generateCaptcha();
+    </script>
+</body>
+</html>

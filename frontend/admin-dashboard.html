@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curator Admin Dashboard — Imperial Heritage Museum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-alabaster: #faf8f5;
+            --card-white: rgba(255, 255, 255, 0.96);
+            --gold-bright: #d97706;
+            --gold-rich: #b45309;
+            --gold-deep: #78350f;
+            --text-ink: #1c1917;
+            --text-muted: #57534e;
+            --border-gold: rgba(180, 83, 9, 0.22);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(145deg, #ffffff 0%, #f7f2e8 55%, #efe7d8 100%);
+            color: var(--text-ink);
+            padding: 1.5rem;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Subtle Architectural Heritage Lattice */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(180, 83, 9, 0.1) 1px, transparent 1px);
+            background-size: 26px 26px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-white);
+            backdrop-filter: blur(14px);
+            padding: 1.15rem 1.7rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-gold);
+            margin-bottom: 1.6rem;
+            box-shadow: 0 12px 30px rgba(28, 25, 23, 0.06);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .topbar h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--text-ink);
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+            color: #ffffff;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            box-shadow: 0 6px 18px rgba(217, 119, 6, 0.22);
+            transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(217, 119, 6, 0.32);
+            filter: brightness(1.04);
+        }
+
+        .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 8px; }
+        .btn-secondary {
+            background: #fffbeb;
+            color: var(--gold-rich);
+            border: 1px solid rgba(217, 119, 6, 0.4);
+            box-shadow: none;
+        }
+        .btn-secondary:hover { background: #fef3c7; }
+        .btn-warn {
+            background: #fffbeb;
+            color: var(--gold-rich);
+            border: 1px solid #f59e0b;
+            box-shadow: none;
+        }
+        .btn-warn:hover { background: #fef3c7; }
+        .btn-danger {
+            background: #dc2626;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+        }
+        .btn-danger:hover { background: #b91c1c; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: var(--card-white);
+            padding: 1.65rem;
+            border-radius: 22px;
+            border: 1px solid var(--border-gold);
+            box-shadow: 0 14px 36px rgba(28, 25, 23, 0.05);
+        }
+        .panel h3 {
+            font-family: 'Cinzel', serif;
+            margin-bottom: 1.1rem;
+            color: var(--gold-rich);
+            font-size: 1.12rem;
+            font-weight: 800;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 13px;
+            margin-bottom: 11px;
+            border-radius: 10px;
+            border: 1.5px solid #e7e5e4;
+            background: #fcfaf7;
+            color: var(--text-ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--gold-bright);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+        }
+
+        label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+            color: #44403c;
+            margin-bottom: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #f5f5f4;
+        }
+        th {
+            color: #78716c;
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #faf8f5;
+        }
+        tr:hover td { background: rgba(254, 243, 199, 0.25); }
+
+        .badge {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: #fef3c7;
+            color: var(--gold-rich);
+            border: 1px solid rgba(217, 119, 6, 0.3);
+        }
+
+        .audit-item {
+            background: #faf8f5;
+            border: 1px solid #e7e5e4;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="topbar">
+        <div>
+            <h2>❖ Curator Admin Dashboard</h2>
+            <small id="adminGreeting" style="color: #78716c; font-weight: 600;">Official Curator Session</small>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="index.html" class="btn btn-secondary">🗿 Public Catalog</a>
+            <a href="vr-gallery.html" class="btn btn-secondary">🥽 360° VR Hall</a>
+            <button class="btn btn-danger" onclick="logoutAdmin()">Logout</button>
+        </div>
+    </div>
+
+    <!-- Gallery GROUP BY Analytics Summary -->
+    <div class="panel" style="margin-bottom: 1.5rem;">
+        <h3>📊 Gallery Performance Analytics (4-Table SQL JOIN &amp; GROUP BY)</h3>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Gallery Hall</th>
+                        <th>Total Exhibits</th>
+                        <th>Cumulative Views</th>
+                        <th>Avg Visitor Rating</th>
+                    </tr>
+                </thead>
+                <tbody id="galleryStatsBody">
+                    <tr><td colspan="4">Loading gallery metrics...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <!-- Create / Edit Artifact Form -->
+        <div class="panel">
+            <h3 id="formHeading">+ Publish New 3D/AR Artifact</h3>
+            <form onsubmit="saveArtifact(event)" autocomplete="off">
+                <input type="hidden" id="editId">
+
+                <label>Artifact Title*</label>
+                <input type="text" id="artTitle" placeholder="e.g. Hoysala Temple Dancer" required>
+
+                <label>Origin Region*</label>
+                <input type="text" id="artOrigin" placeholder="e.g. Belur, Karnataka" required>
+
+                <label>Discovery / Period Year</label>
+                <input type="number" id="artYear" value="1150" required>
+
+                <label>Gallery Hall</label>
+                <select id="artGallery">
+                    <option value="1">South Indian Metallurgy Hall</option>
+                    <option value="2">Imperial Sculpture Court</option>
+                </select>
+
+                <div id="fileFieldGroup">
+                    <label>3D Model Path (inside /public/)</label>
+                    <input type="text" id="artFile" value="models/shiva.glb">
+                </div>
+
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" class="btn" style="flex: 1;" id="saveBtn">Insert into MySQL</button>
+                    <button type="button" class="btn btn-secondary" style="display: none;" id="cancelEditBtn" onclick="resetForm()">Cancel</button>
+                </div>
+            </form>
+            <p id="artMsg" style="margin-top: 10px; font-weight: 700; font-size: 0.85rem;"></p>
+        </div>
+
+        <!-- Conservation & Restoration Log Form + Live Audit Trail -->
+        <div class="panel">
+            <h3>🛠️ Conservation &amp; SQL Audit Trigger Logs</h3>
+            <form onsubmit="addConservationLog(event)" autocomplete="off" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #f5f5f4;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div>
+                        <label>Select Artifact</label>
+                        <select id="logArtifactId" required></select>
+                    </div>
+                    <div>
+                        <label>Inspection Type</label>
+                        <select id="logAction">
+                            <option value="CONDITION_CHECK">Condition Check</option>
+                            <option value="RESTORATION">Restoration</option>
+                        </select>
+                    </div>
+                </div>
+                <input type="text" id="logNotes" placeholder="Enter conservation notes (e.g. Bronze patina cleaned)..." required>
+                <button type="submit" class="btn" style="width: 100%;">Record Conservation Log</button>
+            </form>
+
+            <div id="auditLogsList" style="max-height: 215px; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <!-- Full Catalog Table with Edit & Delete -->
+    <div class="panel">
+        <h3>🗿 Manage Artifact Catalog (Live CRUD)</h3>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Origin</th>
+                        <th>Gallery</th>
+                        <th>Views</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="catalogTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const adminData = JSON.parse(localStorage.getItem('museum_admin') || 'null');
+    if (!adminData) {
+        window.location.href = 'admin-login.html';
+    } else {
+        document.getElementById('adminGreeting').textContent =
+            `Logged in as Official Curator: ${adminData.username.toUpperCase()}`;
+    }
+
+    function logoutAdmin() {
+        localStorage.removeItem('museum_admin');
+        window.location.href = 'welcome.html';
+    }
+
+    async function refreshAll() {
+        // 1. Load artifacts for table & dropdown
+        const artRes = await fetch('/api/artifacts');
+        const artifacts = await artRes.json();
+
+        document.getElementById('logArtifactId').innerHTML = artifacts.map(a =>
+            `<option value="${a.artifact_id}">#${a.artifact_id} - ${a.title}</option>`
+        ).join('');
+
+        document.getElementById('catalogTableBody').innerHTML = artifacts.map(a => `
+            <tr>
+                <td><strong>#${a.artifact_id}</strong></td>
+                <td><strong>${a.title}</strong></td>
+                <td>${a.origin_region || '-'}</td>
+                <td>${a.gallery_name || '-'}</td>
+                <td><span class="badge">${a.view_count} views</span></td>
+                <td style="display: flex; gap: 6px;">
+                    <button class="btn btn-sm btn-warn" onclick='startEdit(${JSON.stringify(a)})'>Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteArtifact(${a.artifact_id})">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+
+        // 2. Load conservation logs & gallery GROUP BY analytics
+        const ovRes = await fetch('/api/admin/overview');
+        const ov = await ovRes.json();
+
+        document.getElementById('galleryStatsBody').innerHTML = (ov.galleryStats || []).map(g => `
+            <tr>
+                <td><strong>${g.gallery_name}</strong></td>
+                <td>${g.artifact_count}</td>
+                <td>${g.total_views}</td>
+                <td>⭐ ${g.avg_rating} / 5</td>
+            </tr>
+        `).join('');
+
+        document.getElementById('auditLogsList').innerHTML = (ov.logs || []).map(l => `
+            <div class="audit-item">
+                <span class="badge">${l.action_type}</span> <strong style="color:#1c1917;">${l.artifact_title}</strong>
+                <div style="color: #57534e; margin-top: 4px;">${l.notes}</div>
+                <small style="color: #78716c; font-weight: 600;">By ${l.curator_name}</small>
+            </div>
+        `).join('') || '<p style="color:#78716c; font-size:0.85rem;">No conservation or audit logs yet.</p>';
+    }
+
+    function startEdit(item) {
+        document.getElementById('editId').value = item.artifact_id;
+        document.getElementById('artTitle').value = item.title;
+        document.getElementById('artOrigin').value = item.origin_region || '';
+        document.getElementById('artYear').value = item.discovery_year || 1200;
+        document.getElementById('formHeading').textContent = `✏️ Edit Artifact #${item.artifact_id} (Fires Audit Trigger)`;
+        document.getElementById('saveBtn').textContent = 'Update Record';
+        document.getElementById('cancelEditBtn').style.display = 'inline-block';
+        document.getElementById('fileFieldGroup').style.display = 'none';
+    }
+
+    function resetForm() {
+        document.getElementById('editId').value = '';
+        document.getElementById('artTitle').value = '';
+        document.getElementById('artOrigin').value = '';
+        document.getElementById('artYear').value = '1150';
+        document.getElementById('formHeading').textContent = '+ Publish New 3D/AR Artifact';
+        document.getElementById('saveBtn').textContent = 'Insert into MySQL';
+        document.getElementById('cancelEditBtn').style.display = 'none';
+        document.getElementById('fileFieldGroup').style.display = 'block';
+    }
+
+    async function saveArtifact(e) {
+        e.preventDefault();
+        const editId = document.getElementById('editId').value;
+        const msg = document.getElementById('artMsg');
+
+        const payload = {
+            title: document.getElementById('artTitle').value,
+            origin_region: document.getElementById('artOrigin').value,
+            discovery_year: document.getElementById('artYear').value,
+            gallery_id: document.getElementById('artGallery').value,
+            file_path: document.getElementById('artFile').value
+        };
+
+        const url = editId ? `/api/admin/artifacts/${editId}` : '/api/admin/artifacts';
+        const method = editId ? 'PUT' : 'POST';
+
+        const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        msg.textContent = data.success ? '✓ ' + data.message : '✕ ' + data.error;
+        msg.style.color = data.success ? '#15803d' : '#dc2626';
+        if (data.success) {
+            resetForm();
+            refreshAll();
+        }
+    }
+
+    async function deleteArtifact(id) {
+        if (!confirm(`Delete Artifact #${id}? Related 3D assets, logs, and feedback will cascade delete.`)) return;
+        await fetch(`/api/admin/artifacts/${id}`, { method: 'DELETE' });
+        refreshAll();
+    }
+
+    async function addConservationLog(e) {
+        e.preventDefault();
+        await fetch('/api/admin/conservation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                artifact_id: document.getElementById('logArtifactId').value,
+                curator_name: adminData.username.toUpperCase(),
+                action_type: document.getElementById('logAction').value,
+                notes: document.getElementById('logNotes').value
+            })
+        });
+        document.getElementById('logNotes').value = '';
+        refreshAll();
+    }
+
+    refreshAll();
+</script>
+</body>
+</html>

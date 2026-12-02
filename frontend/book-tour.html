@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Guided Virtual Tour — Imperial Heritage Museum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-alabaster: #faf8f5;
+            --card-white: rgba(255, 255, 255, 0.96);
+            --gold-bright: #d97706;
+            --gold-rich: #b45309;
+            --text-ink: #1c1917;
+            --text-muted: #57534e;
+            --border-gold: rgba(180, 83, 9, 0.24);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(145deg, #ffffff 0%, #f7f2e8 55%, #efe7d8 100%);
+            color: var(--text-ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.2rem;
+            position: relative;
+        }
+
+        /* Subtle Architectural Heritage Lattice */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(180, 83, 9, 0.11) 1px, transparent 1px);
+            background-size: 26px 26px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .tour-card {
+            position: relative;
+            z-index: 2;
+            width: 540px;
+            max-width: 100%;
+            background: var(--card-white);
+            backdrop-filter: blur(16px);
+            padding: 2.4rem 2.3rem;
+            border-radius: 26px;
+            border: 1px solid var(--border-gold);
+            box-shadow:
+                0 25px 60px rgba(28, 25, 23, 0.09),
+                0 6px 20px rgba(180, 83, 9, 0.06),
+                inset 0 1px 0 #ffffff;
+        }
+
+        .top-accent-bar {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 130px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #d97706, #f59e0b, #d97706, transparent);
+            border-radius: 0 0 6px 6px;
+        }
+
+        .nav-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.3rem;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--gold-rich);
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 700;
+            transition: transform 0.2s, color 0.2s;
+        }
+        .back-link:hover {
+            color: #78350f;
+            transform: translateX(-3px);
+        }
+
+        .pass-badge {
+            background: #fef3c7;
+            color: var(--gold-rich);
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+        }
+
+        h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--text-ink);
+            margin-bottom: 0.4rem;
+        }
+
+        .subtext {
+            color: var(--text-muted);
+            font-size: 0.87rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+        .subtext code {
+            background: #fef3c7;
+            color: var(--gold-rich);
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+
+        .form-group { margin-bottom: 1.05rem; }
+
+        label {
+            display: block;
+            margin-bottom: 0.38rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+            color: #44403c;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem 0.95rem;
+            border-radius: 11px;
+            border: 1.5px solid #e7e5e4;
+            background: #fcfaf7;
+            color: var(--text-ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: var(--gold-bright);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.14);
+        }
+
+        .btn-gold {
+            width: 100%;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+            color: #ffffff;
+            padding: 0.85rem 1.25rem;
+            border-radius: 11px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            margin-top: 0.4rem;
+            box-shadow: 0 10px 24px rgba(217, 119, 6, 0.28);
+            transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+        }
+        .btn-gold:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px rgba(217, 119, 6, 0.36);
+            filter: brightness(1.04);
+        }
+
+        #booking-status {
+            margin-top: 1rem;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.88rem;
+            min-height: 22px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tour-card">
+        <div class="top-accent-bar"></div>
+        <div class="nav-row">
+            <a href="index.html" class="back-link">← Back to Exhibition Catalog</a>
+            <span class="pass-badge" id="passBadge">❖ Verified Member</span>
+        </div>
+
+        <h2>Book a Guided Virtual Tour</h2>
+        <p class="subtext">Powered by MySQL Stored Procedure (<code>BookVirtualTour</code>) with concurrency locking.</p>
+
+        <form id="booking-form" autocomplete="off">
+            <div class="form-group">
+                <label>Visitor Name:</label>
+                <input type="text" id="visitor_name" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+                <label>Email Address:</label>
+                <input type="email" id="visitor_email" placeholder="Enter your registered email" required>
+            </div>
+            <div class="form-group">
+                <label>Gallery Hall:</label>
+                <select id="gallery_id" required>
+                    <option value="1">South Indian Metallurgy Hall</option>
+                    <option value="2">Imperial Sculpture Court</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Date:</label>
+                <input type="date" id="tour_date" required>
+            </div>
+            <div class="form-group">
+                <label>Slot:</label>
+                <select id="tour_slot" required>
+                    <option value="Morning">Morning</option>
+                    <option value="Afternoon">Afternoon</option>
+                    <option value="Evening">Evening</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-gold">Confirm Reservation</button>
+        </form>
+
+        <div id="booking-status"></div>
+    </div>
+
+    <script>
+        const currentVisitor = JSON.parse(localStorage.getItem('museum_visitor') || 'null');
+        const currentAdmin = JSON.parse(localStorage.getItem('museum_admin') || 'null');
+
+        // Restrict booking page strictly to logged-in Visitors or Admins
+        if (!currentVisitor && !currentAdmin) {
+            window.location.href = 'visitor-login.html';
+        } else if (currentVisitor) {
+            document.getElementById('passBadge').textContent = `❖ ${currentVisitor.full_name}`;
+            document.getElementById('visitor_name').value = currentVisitor.full_name;
+            document.getElementById('visitor_email').value = currentVisitor.email;
+        } else if (currentAdmin) {
+            document.getElementById('passBadge').textContent = `🛡️ Curator: ${currentAdmin.username.toUpperCase()}`;
+        }
+
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('tour_date').value = tomorrow.toISOString().split('T')[0];
+
+        document.getElementById('booking-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const statusDiv = document.getElementById('booking-status');
+            statusDiv.textContent = 'Processing reservation...';
+            statusDiv.style.color = '#b45309';
+
+            const payload = {
+                visitor_name: document.getElementById('visitor_name').value,
+                email: document.getElementById('visitor_email').value,
+                gallery_id: document.getElementById('gallery_id').value,
+                tour_date: document.getElementById('tour_date').value,
+                tour_slot: document.getElementById('tour_slot').value
+            };
+
+            try {
+                const res = await fetch('/api/tours', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                if (res.ok && result.success) {
+                    statusDiv.textContent = `✓ ${result.message}`;
+                    statusDiv.style.color = '#15803d';
+                    const nextDay = new Date();
+                    nextDay.setDate(nextDay.getDate() + 1);
+                    document.getElementById('tour_date').value = nextDay.toISOString().split('T')[0];
+                } else {
+                    statusDiv.textContent = `Error: ${result.error || 'Booking failed'}`;
+                    statusDiv.style.color = '#dc2626';
+                }
+            } catch (err) {
+                statusDiv.textContent = 'Failed to connect to the server.';
+                statusDiv.style.color = '#dc2626';
+            }
+        });
+    </script>
+</body>
+</html>

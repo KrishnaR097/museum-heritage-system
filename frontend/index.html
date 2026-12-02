@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heritage Museum Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-alabaster: #faf8f5;
+            --card-white: rgba(255, 255, 255, 0.95);
+            --gold-bright: #d97706;
+            --gold-rich: #b45309;
+            --text-ink: #1c1917;
+            --text-muted: #57534e;
+            --border-gold: rgba(180, 83, 9, 0.22);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(145deg, #ffffff 0%, #f7f2e8 55%, #efe7d8 100%);
+            color: var(--text-ink);
+            padding: 0 1.5rem 3.5rem 1.5rem;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(180, 83, 9, 0.1) 1px, transparent 1px);
+            background-size: 26px 26px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .top-bar {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto 1.5rem auto;
+            padding: 1rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-gold);
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .brand-tag {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--gold-rich);
+            letter-spacing: 0.4px;
+            text-decoration: none;
+        }
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            margin-bottom: 2.2rem;
+        }
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+            margin: 0 0 0.4rem 0;
+            color: var(--text-ink);
+        }
+        .gallery-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.3rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+            color: #ffffff;
+            padding: 0.65rem 1.25rem;
+            border-radius: 10px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+            font-size: 0.88rem;
+            box-shadow: 0 6px 18px rgba(217, 119, 6, 0.24);
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(217, 119, 6, 0.32);
+            filter: brightness(1.04);
+        }
+        .btn-secondary {
+            background: #fffbeb;
+            color: var(--gold-rich);
+            border: 1.5px solid rgba(217, 119, 6, 0.4);
+            box-shadow: none;
+        }
+        .btn-secondary:hover {
+            background: #fef3c7;
+            border-color: var(--gold-bright);
+        }
+
+        main { position: relative; z-index: 2; }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.1rem;
+            max-width: 1200px;
+            margin: 0 auto 2.4rem auto;
+        }
+        .kpi-card {
+            background: var(--card-white);
+            padding: 1.25rem 1rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--border-gold);
+            box-shadow: 0 10px 26px rgba(28, 25, 23, 0.05);
+        }
+        .kpi-value {
+            font-family: 'Cinzel', serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--gold-rich);
+        }
+        .kpi-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+        }
+
+        .section-heading {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            font-size: 1.55rem;
+            margin-bottom: 1.2rem;
+            color: var(--text-ink);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            max-width: 1200px;
+            margin: 0 auto 1.8rem auto;
+            background: var(--card-white);
+            padding: 1rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-gold);
+            box-shadow: 0 10px 28px rgba(28, 25, 23, 0.05);
+            flex-wrap: wrap;
+        }
+        .filter-bar input { flex: 2; min-width: 240px; }
+        .filter-bar select { flex: 1; min-width: 200px; }
+
+        input, select {
+            width: 100%;
+            padding: 0.72rem 0.9rem;
+            border-radius: 10px;
+            border: 1.5px solid #e7e5e4;
+            background: #fcfaf7;
+            color: var(--text-ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: var(--gold-bright);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto 2rem auto;
+        }
+        .card {
+            background: var(--card-white);
+            border-radius: 20px;
+            padding: 1.65rem;
+            box-shadow: 0 14px 34px rgba(28, 25, 23, 0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid var(--border-gold);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 42px rgba(180, 83, 9, 0.12);
+        }
+        .card h3 {
+            font-family: 'Cinzel', serif;
+            margin: 0 0 0.6rem 0;
+            font-size: 1.18rem;
+            color: var(--text-ink);
+        }
+        .badge {
+            display: inline-block;
+            background: #fef3c7;
+            color: var(--gold-rich);
+            border: 1px solid rgba(217, 119, 6, 0.3);
+            padding: 0.28rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 800;
+            margin-bottom: 0.85rem;
+        }
+        .meta { color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; }
+        .meta p { margin: 0.25rem 0; }
+        .actions {
+            margin-top: 1.35rem;
+            padding-top: 1rem;
+            border-top: 1px solid #f5f5f4;
+            display: flex;
+            gap: 0.65rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <a href="welcome.html" class="brand-tag">❖ IMPERIAL HERITAGE ARCHIVE</a>
+        <div class="user-controls" id="authControls"></div>
+    </div>
+
+    <header>
+        <h1>Museum &amp; Heritage AR/VR Explorer</h1>
+        <p style="color: var(--text-muted); margin: 0;">Polyglot Relational Backend &amp; WebXR Digital Twins</p>
+        <div class="gallery-nav">
+            <a href="vr-gallery.html" class="btn">🏛️ Enter 360° Virtual Gallery (WebVR)</a>
+            <!-- Shown ONLY when a Visitor or Admin is logged in -->
+            <a href="book-tour.html" id="bookTourNavBtn" class="btn btn-secondary" style="display: none;">📅 Book Virtual Tour</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Live MySQL Analytics KPI Bar -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-value" id="kpi-artifacts">-</div>
+                <div class="kpi-label">Artifacts in Catalog</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" id="kpi-visitors" style="color: #15803d;">-</div>
+                <div class="kpi-label">Registered Visitors</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" id="kpi-tours" style="color: #b45309;">-</div>
+                <div class="kpi-label">Virtual Tours Booked</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" id="kpi-dwell" style="color: #7e22ce;">-</div>
+                <div class="kpi-label">Avg Inspection Dwell</div>
+            </div>
+        </div>
+
+        <h2 class="section-heading">Artifacts on Display</h2>
+
+        <!-- Search & Gallery Filter -->
+        <div class="filter-bar">
+            <input type="text" id="search-input" placeholder="Search by artifact title or origin region..." oninput="filterArtifacts()">
+            <select id="gallery-filter" onchange="filterArtifacts()">
+                <option value="">All Gallery Halls</option>
+                <option value="1">South Indian Metallurgy Hall</option>
+                <option value="2">Imperial Sculpture Court</option>
+            </select>
+        </div>
+
+        <div class="grid" id="artifact-grid">
+            <p style="text-align:center; width:100%;">Loading artifacts from MySQL...</p>
+        </div>
+    </main>
+
+    <script>
+        const currentVisitor = JSON.parse(localStorage.getItem('museum_visitor') || 'null');
+        const currentAdmin = JSON.parse(localStorage.getItem('museum_admin') || 'null');
+        const authControls = document.getElementById('authControls');
+        const bookTourBtn = document.getElementById('bookTourNavBtn');
+
+        if (currentVisitor) {
+            bookTourBtn.style.display = 'inline-block';
+            authControls.innerHTML = `
+                <span style="font-size: 0.84rem; font-weight: 700; color: #57534e;">Explorer: ${currentVisitor.full_name}</span>
+                <a href="welcome.html" class="btn btn-secondary" style="padding: 0.42rem 0.9rem; font-size: 0.8rem;" onclick="localStorage.removeItem('museum_visitor')">Sign Out</a>
+            `;
+        } else if (currentAdmin) {
+            bookTourBtn.style.display = 'inline-block';
+            authControls.innerHTML = `
+                <span style="font-size: 0.84rem; font-weight: 700; color: #b45309;">Curator: ${currentAdmin.username.toUpperCase()}</span>
+                <a href="admin-dashboard.html" class="btn btn-secondary" style="padding: 0.42rem 0.9rem; font-size: 0.8rem;">Dashboard</a>
+            `;
+        } else {
+            // Guest mode: Book Virtual Tour remains hidden
+            bookTourBtn.style.display = 'none';
+            authControls.innerHTML = `
+                <span style="font-size: 0.82rem; font-weight: 600; color: #78716c;">Guest Mode</span>
+                <a href="visitor-login.html" class="btn" style="padding: 0.45rem 0.95rem; font-size: 0.82rem;">Login to Book Tours</a>
+            `;
+        }
+
+        function renderArtifacts(data) {
+            const container = document.getElementById('artifact-grid');
+            container.innerHTML = '';
+
+            if (!data || data.length === 0) {
+                container.innerHTML = '<p style="text-align:center; width:100%; color: var(--text-muted);">No matching artifacts found.</p>';
+                return;
+            }
+
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div>
+                        <span class="badge">${item.gallery_name || 'General Exhibit'}</span>
+                        <h3>${item.title}</h3>
+                        <div class="meta">
+                            <p><strong>Era:</strong> ${item.era_name || 'Historical'}</p>
+                            <p><strong>Origin:</strong> ${item.origin_region || 'Ancient'}</p>
+                            <p><strong>Views Logged:</strong> <span id="views-${item.artifact_id}">${item.view_count}</span></p>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <a href="ar-viewer.html?id=${item.artifact_id}" class="btn" style="flex:1; text-align:center;">Launch AR View</a>
+                        <a href="vr-gallery.html?id=${item.artifact_id}" class="btn btn-secondary" style="text-align:center;">360° VR</a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function fetchArtifacts() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const initialQ = urlParams.get('q') || '';
+                if (initialQ) {
+                    document.getElementById('search-input').value = initialQ;
+                    return filterArtifacts();
+                }
+                const res = await fetch('/api/artifacts');
+                const data = await res.json();
+                renderArtifacts(data);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('artifact-grid').innerHTML = '<p>Error loading artifacts.</p>';
+            }
+        }
+
+        async function filterArtifacts() {
+            const q = document.getElementById('search-input').value;
+            const galleryId = document.getElementById('gallery-filter').value;
+            try {
+                const res = await fetch(`/api/artifacts/search?q=${encodeURIComponent(q)}&gallery_id=${galleryId}`);
+                const data = await res.json();
+                renderArtifacts(data);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadAnalytics() {
+            try {
+                const res = await fetch('/api/analytics');
+                const data = await res.json();
+                if (data.stats) {
+                    document.getElementById('kpi-artifacts').textContent = data.stats.total_artifacts ?? 0;
+                    document.getElementById('kpi-visitors').textContent = data.stats.total_visitors ?? 0;
+                    document.getElementById('kpi-tours').textContent = data.stats.total_tours ?? 0;
+                    document.getElementById('kpi-dwell').textContent = (data.stats.avg_dwell_sec ?? 0) + 's';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        fetchArtifacts();
+        loadAnalytics();
+    </script>
+</body>
+</html>

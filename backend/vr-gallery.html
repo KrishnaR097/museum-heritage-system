@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Reality Museum Walkthrough — Imperial Heritage Museum</title>
+    <!-- A-Frame VR Framework -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #faf8f5;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .vr-overlay {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .btn-exit {
+            pointer-events: auto;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            color: #b45309;
+            padding: 9px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            text-decoration: none;
+            border: 1.5px solid rgba(180, 83, 9, 0.35);
+            box-shadow: 0 8px 24px rgba(28, 25, 23, 0.14);
+            transition: all 0.2s ease;
+        }
+        .btn-exit:hover {
+            background: #fffbeb;
+            border-color: #d97706;
+            transform: translateY(-1px);
+        }
+        .vr-badge {
+            pointer-events: auto;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            color: #1c1917;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 0.85rem;
+            border: 1px solid rgba(180, 83, 9, 0.3);
+            box-shadow: 0 8px 24px rgba(28, 25, 23, 0.12);
+        }
+    </style>
+</head>
+<body>
+    <div class="vr-overlay">
+        <a href="index.html" class="btn-exit">← Exit Virtual Gallery</a>
+        <div class="vr-badge">❖ 360° Imperial Sanctuary</div>
+    </div>
+
+    <a-scene embedded style="height: 100vh; width: 100vw;">
+        <!-- 360 Panorama Room Background -->
+        <a-sky src="/public/images/museum_360.jpg" rotation="0 -90 0"></a-sky>
+
+        <!-- Ivory Marble & Antique Gold Pedestal Stand -->
+        <a-cylinder position="0 0.5 -3" radius="0.8" height="1" color="#f5f0e6" material="roughness: 0.45" shadow></a-cylinder>
+        <a-cylinder position="0 1.01 -3" radius="0.84" height="0.04" color="#d97706" material="metalness: 0.6; roughness: 0.25"></a-cylinder>
+
+        <!-- 3D Shiva Sculpture on Pedestal with Smooth Continuous Rotation -->
+        <a-entity gltf-model="/public/models/shiva.glb"
+                  position="0 1.03 -3"
+                  scale="0.6 0.6 0.6"
+                  animation="property: rotation; to: 0 360 0; loop: true; dur: 18000; easing: linear">
+        </a-entity>
+
+        <!-- Alabaster & Gold Floating Curatorial Display Plaque -->
+        <a-plane position="0 2.2 -3.01" width="2.36" height="0.56" color="#d97706"></a-plane>
+        <a-text value="Imperial Sculpture Exhibit\nVijayanagara Relic"
+                position="0 2.2 -3"
+                align="center"
+                color="#1c1917"
+                width="3"
+                geometry="primitive: plane; height: 0.5; width: 2.3"
+                material="color: #fffbeb; opacity: 0.96">
+        </a-text>
+
+        <!-- Warm Studio Lighting Rig -->
+        <a-light type="ambient" color="#fffbeb" intensity="0.9"></a-light>
+        <a-light type="directional" position="2 4 2" intensity="1.2"></a-light>
+
+        <!-- Camera Rig with Mouse-Look and Keyboard WASD Navigation -->
+        <a-entity position="0 1.6 0">
+            <a-camera look-controls wasd-controls="acceleration: 25"></a-camera>
+        </a-entity>
+    </a-scene>
+
+    <script>
+        const visitor = JSON.parse(localStorage.getItem('museum_visitor') || 'null');
+
+        // Log telemetry engagement on VR room entry
+        fetch('/api/interactions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                visitor_id: visitor ? visitor.visitor_id : 1,
+                artifact_id: 2,
+                mode: 'VR_EXHIBIT',
+                dwell_time: 45
+            })
+        }).catch(console.error);
+    </script>
+</body>
+</html>

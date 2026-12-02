@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebAR Artifact Inspection — Imperial Heritage Museum</title>
+    <!-- Google Model Viewer -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-alabaster: #faf8f5;
+            --gold-bright: #d97706;
+            --gold-rich: #b45309;
+            --text-ink: #1c1917;
+            --text-muted: #57534e;
+            --border-gold: rgba(180, 83, 9, 0.25);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at center, #ffffff 15%, #f5efe4 65%, #ebe1cf 100%);
+            color: var(--text-ink);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Subtle Heritage Lattice Background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(180, 83, 9, 0.1) 1px, transparent 1px);
+            background-size: 26px 26px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header {
+            padding: 0.85rem 1.4rem;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            box-shadow: 0 4px 18px rgba(28, 25, 23, 0.05);
+        }
+
+        .btn-back {
+            background: #fffbeb;
+            color: var(--gold-rich);
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            padding: 0.45rem 0.95rem;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .btn-back:hover {
+            background: #fef3c7;
+            border-color: var(--gold-bright);
+        }
+
+        #header-title {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--text-ink);
+            letter-spacing: 0.3px;
+        }
+
+        #viewer-container {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        model-viewer {
+            width: 100%;
+            height: 100%;
+            --poster-color: transparent;
+        }
+
+        /* Top-left Info Toggle Pill */
+        #toggle-info-btn {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--text-ink);
+            border: 1px solid var(--border-gold);
+            border-radius: 999px;
+            padding: 9px 16px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 6px 18px rgba(28, 25, 23, 0.08);
+            z-index: 20;
+            transition: all 0.2s;
+        }
+        #toggle-info-btn:hover {
+            background: #fffbeb;
+            color: var(--gold-rich);
+        }
+
+        /* Custom floating AR button */
+        #custom-ar-button {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+            color: #ffffff;
+            border-radius: 999px;
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 22px rgba(217, 119, 6, 0.3);
+            cursor: pointer;
+            z-index: 20;
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+        #custom-ar-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(217, 119, 6, 0.38);
+        }
+
+        /* Compact bottom-left Alabaster & Gold info card */
+        #meta-card {
+            position: absolute;
+            bottom: 18px;
+            left: 18px;
+            max-width: 330px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            padding: 1.05rem 1.2rem;
+            border-radius: 18px;
+            border: 1px solid var(--border-gold);
+            box-shadow: 0 14px 36px rgba(28, 25, 23, 0.1);
+            pointer-events: none;
+            z-index: 5;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        #meta-card.hidden {
+            transform: translateY(135%);
+            opacity: 0;
+        }
+        #meta-card h2 {
+            font-family: 'Cinzel', serif;
+            margin: 0 0 0.35rem 0;
+            font-size: 1.08rem;
+            color: var(--text-ink);
+        }
+        #meta-card p {
+            margin: 0.2rem 0;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* Bottom-right Audio & Reviews Drawer Toggle */
+        #open-drawer-btn {
+            position: absolute;
+            bottom: 18px;
+            right: 18px;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--gold-rich);
+            border: 1.5px solid #f59e0b;
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            z-index: 20;
+            box-shadow: 0 8px 24px rgba(28, 25, 23, 0.1);
+            transition: all 0.2s;
+        }
+        #open-drawer-btn:hover {
+            background: #fffbeb;
+            transform: translateY(-1px);
+        }
+
+        /* Slide-over Alabaster Drawer for Audio Guide, AR QR Code & Visitor Feedback */
+        #side-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 360px;
+            max-width: 92vw;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(18px);
+            border-left: 1px solid var(--border-gold);
+            padding: 1.4rem;
+            overflow-y: auto;
+            z-index: 50;
+            box-shadow: -14px 0 40px rgba(28, 25, 23, 0.12);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        #side-drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-section {
+            margin-bottom: 1.3rem;
+            padding-bottom: 1.1rem;
+            border-bottom: 1px solid #f5f5f4;
+        }
+        .drawer-section h3 {
+            font-family: 'Cinzel', serif;
+            margin: 0 0 0.7rem 0;
+            font-size: 0.98rem;
+            color: var(--gold-rich);
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 9px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: opacity 0.18s;
+        }
+        .btn-sm:hover { opacity: 0.92; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 9px;
+            border-radius: 10px;
+            border: 1.5px solid #e7e5e4;
+            background: #fcfaf7;
+            color: var(--text-ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.86rem;
+            outline: none;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #d97706;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+        }
+
+        .review-card {
+            background: #faf8f5;
+            border: 1px solid #e7e5e4;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="btn-back">← Exhibits</a>
+        <span id="header-title">❖ Artifact AR</span>
+    </header>
+
+    <div id="viewer-container">
+        <button id="toggle-info-btn" onclick="toggleMetaCard()">👁️ Hide Info</button>
+
+        <model-viewer id="ar-model"
+                      src=""
+                      alt="3D Artifact"
+                      ar
+                      ar-modes="scene-viewer quick-look webxr"
+                      ar-scale="auto"
+                      camera-controls
+                      auto-rotate
+                      shadow-intensity="1.15"
+                      exposure="1.05">
+            
+            <button slot="ar-button" id="custom-ar-button">
+                📱 View in your Space
+            </button>
+        </model-viewer>
+
+        <div id="meta-card">
+            <h2 id="artifact-title">Loading Artifact...</h2>
+            <p><strong>Era:</strong> <span id="artifact-era">-</span></p>
+            <p><strong>Origin:</strong> <span id="artifact-origin">-</span></p>
+            <p style="font-size: 0.75rem; color: #b45309; font-weight: 700; margin-top: 0.45rem;">
+                ✓ Telemetry trigger activated: View logged in MySQL
+            </p>
+        </div>
+
+        <button id="open-drawer-btn" onclick="toggleDrawer()">🎧 Audio & Reviews</button>
+    </div>
+
+    <!-- Alabaster & Gold Slide-over Drawer -->
+    <aside id="side-drawer">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid rgba(180,83,9,0.2);">
+            <strong style="font-family: 'Cinzel', serif; font-size: 1.05rem; color: #1c1917;">❖ Exhibit Tools</strong>
+            <button class="btn-sm" style="background: #f5f5f4; color: #44403c;" onclick="toggleDrawer()">✕ Close</button>
+        </div>
+
+        <div class="drawer-section">
+            <h3>🎧 Audio Guide Narration</h3>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-sm" style="flex: 1; background: #15803d; color: #ffffff;" onclick="speakGuide()">▶ Play Guide</button>
+                <button class="btn-sm" style="flex: 1; background: #dc2626; color: #ffffff;" onclick="window.speechSynthesis.cancel()">⏹ Stop</button>
+            </div>
+        </div>
+
+        <div class="drawer-section">
+            <h3>📱 Mobile AR QR Code</h3>
+            <p style="font-size: 0.8rem; color: #57534e; margin: 0 0 10px 0;">Scan with your phone camera to place this sculpture in AR:</p>
+            <div style="background: #faf8f5; border: 1px solid rgba(180,83,9,0.22); border-radius: 14px; padding: 10px; display: inline-block;">
+                <img id="ar-qr-code" alt="AR QR Code" style="width: 135px; height: 135px; display: block;" />
+            </div>
+        </div>
+
+        <div class="drawer-section" style="border-bottom: none;">
+            <h3>⭐ Visitor Feedback</h3>
+            <form id="feedback-form" autocomplete="off">
+                <input type="text" id="fb-name" placeholder="Your Name" required />
+                <select id="fb-rating">
+                    <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+                    <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                    <option value="3">⭐⭐⭐ (3 - Average)</option>
+                    <option value="2">⭐⭐ (2 - Fair)</option>
+                    <option value="1">⭐ (1 - Poor)</option>
+                </select>
+                <textarea id="fb-comment" rows="2" placeholder="Write a review..." required></textarea>
+                <button type="submit" class="btn-sm" style="width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706); color: #ffffff; padding: 10px;">Submit Review</button>
+            </form>
+            <p id="fb-msg" style="font-size: 0.82rem; font-weight: 700; margin: 8px 0;"></p>
+            <div id="reviews-list" style="margin-top: 10px;"></div>
+        </div>
+    </aside>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const artifactId = urlParams.get('id') || 2;
+        const visitor = JSON.parse(localStorage.getItem('museum_visitor') || 'null');
+        let currentArtifact = {};
+
+        // Pre-fill visitor name if logged in
+        if (visitor && visitor.full_name) {
+            document.getElementById('fb-name').value = visitor.full_name;
+        }
+
+        function toggleMetaCard() {
+            const card = document.getElementById('meta-card');
+            const btn = document.getElementById('toggle-info-btn');
+            card.classList.toggle('hidden');
+            btn.textContent = card.classList.contains('hidden') ? 'ℹ️ Show Info' : '👁️ Hide Info';
+        }
+
+        function toggleDrawer() {
+            document.getElementById('side-drawer').classList.toggle('open');
+        }
+
+        function speakGuide() {
+            window.speechSynthesis.cancel();
+            const text = `${currentArtifact.title || 'Museum Artifact'}. Originating from ${currentArtifact.origin_region || 'ancient India'}, dating to the ${currentArtifact.era_name || 'classical'} era.`;
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+        }
+
+        async function loadReviews() {
+            try {
+                const res = await fetch(`/api/feedback/${artifactId}`);
+                if (!res.ok) return;
+                const reviews = await res.json();
+                document.getElementById('reviews-list').innerHTML = reviews.map(r => `
+                    <div class="review-card">
+                        <strong style="color:#1c1917;">${r.full_name}</strong> • ${'⭐'.repeat(r.rating)}
+                        <div style="color: #57534e; margin-top: 4px;">${r.comment}</div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        document.getElementById('feedback-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('fb-msg');
+            try {
+                const res = await fetch('/api/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        artifact_id: artifactId,
+                        visitor_name: document.getElementById('fb-name').value,
+                        email: visitor ? visitor.email : undefined,
+                        rating: document.getElementById('fb-rating').value,
+                        comment: document.getElementById('fb-comment').value
+                    })
+                });
+                const data = await res.json();
+                msg.textContent = data.success ? '✓ Review saved to MySQL!' : data.error;
+                msg.style.color = data.success ? '#15803d' : '#dc2626';
+                if (data.success) {
+                    document.getElementById('fb-comment').value = '';
+                    loadReviews();
+                }
+            } catch (err) {
+                msg.style.color = '#dc2626';
+                msg.textContent = 'Error submitting feedback';
+            }
+        });
+
+        async function loadArtifact() {
+            try {
+                const res = await fetch(`/api/artifacts/${artifactId}`);
+                const data = await res.json();
+                currentArtifact = data;
+
+                document.getElementById('header-title').textContent = `❖ ${data.title}`;
+                document.getElementById('artifact-title').textContent = data.title;
+                document.getElementById('artifact-era').textContent = data.era_name || 'Ancient';
+                document.getElementById('artifact-origin').textContent = data.origin_region || 'Unknown';
+
+                const viewer = document.getElementById('ar-model');
+                // Full URL path so Google Scene Viewer can fetch it from mobile
+                viewer.src = `${window.location.origin}/public/${data.file_path}`;
+
+                // Set QR Code for mobile AR scanning
+                document.getElementById('ar-qr-code').src =
+                    `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(window.location.href)}`;
+
+                await fetch('/api/interactions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        visitor_id: visitor ? visitor.visitor_id : 1,
+                        artifact_id: artifactId,
+                        mode: 'AR_SCAN',
+                        dwell_time: 20
+                    })
+                });
+            } catch (err) {
+                console.error(err);
+                document.getElementById('artifact-title').textContent = 'Error loading artifact';
+            }
+        }
+
+        loadArtifact();
+        loadReviews();
+    </script>
+</body>
+</html>
