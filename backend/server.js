@@ -11,6 +11,16 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Prevent browser Back-Forward Cache (bfcache) on all HTML pages so Back button cannot bypass logout
+app.use((req, res, next) => {
+    if (req.path.endsWith('.html') || req.path === '/') {
+        res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+        res.set('Pragma', 'no-cache');
+        res.set('Expires', '0');
+    }
+    next();
+});
+
 // Serve welcome.html as the default landing page before login
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '../frontend/welcome.html'));
@@ -111,12 +121,12 @@ app.post('/api/visitors/send-otp', async (req, res) => {
 
         // Send OTP directly to the user's entered email address
         await transporter.sendMail({
-            from: `"Imperial Heritage Museum" <${process.env.SMTP_EMAIL}>`,
+            from: `"AR/VR-Based Museum & Heritage Management System" <${process.env.SMTP_EMAIL}>`,
             to: cleanEmail,
             subject: 'Your Heritage Museum Verification Code',
             html: `
                 <div style="font-family: sans-serif; padding: 20px; background: #faf8f5; color: #1c1917; border: 1px solid #d97706; border-radius: 12px;">
-                    <h2 style="color: #b45309;">Imperial Heritage Museum Portal</h2>
+                    <h2 style="color: #b45309;">AR/VR-Based Museum &amp; Heritage Management System</h2>
                     <p>Hello <strong>${full_name.trim()}</strong>,</p>
                     <p>Your 6-digit verification code is:</p>
                     <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #d97706; margin: 16px 0;">

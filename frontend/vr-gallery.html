@@ -3,7 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Virtual Reality Museum Walkthrough — Imperial Heritage Museum</title>
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Virtual Reality Museum Walkthrough — AR/VR-Based Museum and Heritage Management System</title>
+    <script>
+        // Redirect immediately if user is logged out (blocks browser Back button after logout)
+        function verifySession() {
+            if (!localStorage.getItem('museum_visitor') && !localStorage.getItem('museum_admin')) {
+                window.location.replace('visitor-login.html');
+            }
+        }
+        verifySession();
+        window.addEventListener('pageshow', verifySession);
+    </script>
     <!-- A-Frame VR Framework -->
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,7 +186,7 @@
     <script>
         let isSpinning = true;
 
-        // Frame-rate independent slow turntable rotation (18 degrees/sec)
+        // Frame-rate independent slow turntable rotation around pedestal center (18 degrees/sec)
         AFRAME.registerComponent('slow-turntable', {
             tick: function (time, timeDelta) {
                 if (!isSpinning || !timeDelta) return;
@@ -182,7 +195,7 @@
             }
         });
 
-        // Desktop & Mobile Cardboard Split-Screen Stereo Renderer + Floor Teleport Ring
+        // Desktop & Mobile Cardboard Split-Screen Stereo Renderer
         AFRAME.registerComponent('cardboard-stereo-view', {
             schema: {
                 enabled: { type: 'boolean', default: false },
@@ -239,7 +252,7 @@
             }
         });
 
-        // Golden Floor Teleport Ring (Click or Gaze-Fuse on Floor Grid to Teleport)
+        // Golden Floor Teleport Ring (Explicit Click Only - no accidental gaze jumps)
         AFRAME.registerComponent('floor-teleport', {
             init: function () {
                 const ring = document.getElementById('teleport-ring');
@@ -248,8 +261,13 @@
                 this.el.addEventListener('mousemove', (evt) => {
                     if (evt.detail && evt.detail.intersection && ring) {
                         const pt = evt.detail.intersection.point;
-                        ring.setAttribute('position', `${pt.x} 0.02 ${pt.z}`);
-                        ring.setAttribute('visible', true);
+                        const dist = Math.hypot(pt.x, pt.z + 3.2);
+                        if (dist > 1.35) {
+                            ring.setAttribute('position', `${pt.x} 0.02 ${pt.z}`);
+                            ring.setAttribute('visible', true);
+                        } else {
+                            ring.setAttribute('visible', false);
+                        }
                     }
                 });
 
@@ -260,9 +278,8 @@
                 this.el.addEventListener('click', (evt) => {
                     if (evt.detail && evt.detail.intersection && rig) {
                         const pt = evt.detail.intersection.point;
-                        // Keep minimum safe distance from central pedestal
                         const dist = Math.hypot(pt.x, pt.z + 3.2);
-                        if (dist > 1.25) {
+                        if (dist > 1.35) {
                             rig.setAttribute('position', `${pt.x} 1.55 ${pt.z}`);
                         }
                     }
@@ -331,14 +348,9 @@
         <a-light type="ambient" color="#fffbeb" intensity="0.95"></a-light>
         <a-light type="directional" position="2 4 3" intensity="1.2"></a-light>
 
-        <!-- Camera Rig with Mouse/Touch Raycaster + Gaze Cursor -->
-        <a-entity id="camera-rig" position="0 1.55 0">
-            <a-camera look-controls="reverseMouseDrag: false" wasd-controls="acceleration: 20">
-                <a-cursor fuse="true" fuse-timeout="1400"
-                          raycaster="objects: .teleportable"
-                          material="color: #fbbf24; shader: flat"
-                          geometry="primitive: ring; radiusInner: 0.008; radiusOuter: 0.014"></a-cursor>
-            </a-camera>
+        <!-- Camera Rig (Mouse click teleport only; arrow keys reserved for Prev/Next exhibit) -->
+        <a-entity id="camera-rig" position="0 1.55 0" cursor="rayOrigin: mouse" raycaster="objects: .teleportable">
+            <a-camera look-controls="reverseMouseDrag: false" wasd-controls="enabled: false"></a-camera>
         </a-entity>
     </a-scene>
 
@@ -354,7 +366,6 @@
         ];
         let currentSkyIdx = 0;
 
-        const modelEl = document.getElementById('vr-model');
         const stageEl = document.getElementById('model-stage');
 
         function toggleCardboardVR() {
@@ -383,37 +394,39 @@
             return `/public/${rawPath.replace(/^\/+/, '')}`;
         }
 
-        // Measure in isolated local space and center on pedestal
-        modelEl.addEventListener('model-loaded', () => {
-            const rawMesh = modelEl.getObject3D('mesh');
-            if (!rawMesh) return;
+        // Measure pure local bounding box at world origin (0,0,0) so stage offset (-3.2 Z) never leaks in
+        function bindCenteredModel(modelEl) {
+            modelEl.addEventListener('model-loaded', () => {
+                const rawMesh = modelEl.getObject3D('mesh');
+                if (!rawMesh) return;
 
-            const tempContainer = new THREE.Group();
-            rawMesh.position.set(0, 0, 0);
-            rawMesh.rotation.set(0, 0, 0);
-            rawMesh.scale.set(1, 1, 1);
-            tempContainer.add(rawMesh);
-            tempContainer.updateMatrixWorld(true);
+                stageEl.object3D.position.set(0, 0, 0);
+                stageEl.object3D.rotation.set(0, 0, 0);
+                modelEl.object3D.position.set(0, 0, 0);
+                modelEl.object3D.rotation.set(0, 0, 0);
+                modelEl.object3D.scale.set(1, 1, 1);
+                rawMesh.position.set(0, 0, 0);
+                rawMesh.rotation.set(0, 0, 0);
+                rawMesh.scale.set(1, 1, 1);
+                stageEl.object3D.updateMatrixWorld(true);
 
-            const box = new THREE.Box3().setFromObject(rawMesh);
-            const size = new THREE.Vector3();
-            const center = new THREE.Vector3();
-            box.getSize(size);
-            box.getCenter(center);
+                const box = new THREE.Box3().setFromObject(rawMesh);
+                const size = new THREE.Vector3();
+                const center = new THREE.Vector3();
+                box.getSize(size);
+                box.getCenter(center);
 
-            const maxDim = Math.max(size.x, size.y, size.z);
-            const targetHeight = 1.45;
-            const normScale = maxDim > 0 ? (targetHeight / maxDim) : 1;
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const targetHeight = 1.45;
+                const normScale = maxDim > 0 ? (targetHeight / maxDim) : 1;
 
-            rawMesh.position.set(-center.x, -box.min.y, -center.z);
+                rawMesh.position.set(-center.x, -box.min.y, -center.z);
+                modelEl.object3D.scale.set(normScale, normScale, normScale);
 
-            const normalizedPivot = new THREE.Group();
-            normalizedPivot.scale.set(normScale, normScale, normScale);
-            normalizedPivot.add(rawMesh);
-
-            modelEl.setObject3D('mesh', normalizedPivot);
-            stageEl.object3D.rotation.y = 0;
-        });
+                stageEl.object3D.position.set(0, 1.05, -3.2);
+                stageEl.object3D.rotation.set(0, 0, 0);
+            }, { once: true });
+        }
 
         function toggleSpin() {
             isSpinning = !isSpinning;
@@ -442,11 +455,15 @@
             const item = artifacts[idx];
             const modelUrl = resolveModelUrl(item.file_path);
 
-            modelEl.removeAttribute('gltf-model');
+            // Replace entity cleanly so old GLB transforms never carry over
+            stageEl.innerHTML = '';
+            const freshModelEl = document.createElement('a-entity');
+            freshModelEl.setAttribute('id', 'vr-model');
+            stageEl.appendChild(freshModelEl);
+
             if (modelUrl) {
-                setTimeout(() => {
-                    modelEl.setAttribute('gltf-model', modelUrl);
-                }, 30);
+                bindCenteredModel(freshModelEl);
+                freshModelEl.setAttribute('gltf-model', modelUrl);
             }
 
             const arStatusText = modelUrl ? 'WebAR & 3D Active' : 'Catalog Archive';

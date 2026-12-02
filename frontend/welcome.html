@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>AR/VR-Based Museum and Heritage Management System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,16 +137,6 @@
             align-items: center;
             gap: 1.4rem;
         }
-        .nav-link {
-            text-decoration: none;
-            color: var(--text-muted);
-            font-size: 0.88rem;
-            font-weight: 600;
-            transition: color 0.18s;
-            white-space: nowrap;
-        }
-        .nav-link:hover { color: var(--gold-rich); }
-        @media (max-width: 820px) { .nav-link { display: none; } }
 
         .login-dropdown { position: relative; }
         .btn-gold {
@@ -378,8 +371,6 @@
             </a>
 
             <div class="nav-right">
-                <a href="index.html" class="nav-link">3D/AR Catalog</a>
-                <a href="vr-gallery.html" class="nav-link">360° VR Hall</a>
                 <div class="login-dropdown">
                     <button class="btn-gold" onclick="document.getElementById('portalMenu').classList.toggle('open')">
                         ⇥ Portal Access ▾
@@ -405,7 +396,6 @@
         <p>Explore Chola bronzes and Vijayanagara stone sculptures through spatial WebAR inspection, 360° panoramic museum halls, and a normalized 11-entity MySQL telemetry engine.</p>
         <div class="hero-actions">
             <a href="visitor-login.html" class="btn-gold" style="text-decoration:none;">Enter as Visitor Explorer →</a>
-            <a href="index.html" class="btn-outline">Explore Public Gallery</a>
             <a href="admin-login.html" class="btn-outline">Curator Admin Login</a>
         </div>
     </section>
@@ -442,6 +432,30 @@
     </footer>
 
     <script>
+        function clearAllSessions() {
+            localStorage.removeItem('museum_visitor');
+            localStorage.removeItem('museum_admin');
+            sessionStorage.clear();
+        }
+
+        clearAllSessions();
+
+        // Trap browser Back button so pressing Back after Sign Out stays on welcome.html
+        window.history.replaceState({ locked: true }, '', 'welcome.html');
+        window.history.pushState({ locked: true }, '', 'welcome.html');
+
+        window.addEventListener('popstate', () => {
+            clearAllSessions();
+            window.history.pushState({ locked: true }, '', 'welcome.html');
+        });
+
+        window.addEventListener('pageshow', (event) => {
+            clearAllSessions();
+            if (event.persisted) {
+                window.location.replace('welcome.html');
+            }
+        });
+
         window.addEventListener('click', (e) => {
             if (!e.target.closest('.login-dropdown')) {
                 document.getElementById('portalMenu').classList.remove('open');
