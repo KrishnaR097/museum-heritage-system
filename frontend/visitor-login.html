@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visitor Explorer Pass — Imperial Heritage Museum</title>
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Visitor Explorer Pass — AR/VR-Based Museum and Heritage Management System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -39,7 +42,6 @@
             position: relative;
         }
 
-        /* Subtle Architectural Heritage Lattice Pattern */
         body::before {
             content: '';
             position: fixed;
@@ -50,7 +52,6 @@
             z-index: 0;
         }
 
-        /* Decorative Rotating Sunburst Mandala Ring Behind Card */
         .heritage-ring {
             position: fixed;
             width: 560px;
@@ -153,7 +154,7 @@
 
         h2 {
             font-family: 'Cinzel', Georgia, serif;
-            font-size: 1.68rem;
+            font-size: 1.55rem;
             font-weight: 800;
             letter-spacing: 0.3px;
             line-height: 1.22;
@@ -342,9 +343,9 @@
 
     <div class="visitor-card">
         <div class="top-accent-bar"></div>
-        <a href="welcome.html" class="back-link">← Return to Sanctuary Gate</a>
+        <a href="welcome.html" class="back-link" onclick="wipeAllFields()">← Return to Sanctuary Gate</a>
         <div><span class="badge-tag">❖ Visitor Explorer Pass</span></div>
-        <h2>Imperial Heritage Gallery</h2>
+        <h2>AR/VR Heritage Gallery</h2>
         <p class="subtitle">Authenticate your email &amp; password pass to inspect 3D temple sculptures, enter 360° VR halls, and reserve guided tours.</p>
 
         <div class="tabs">
@@ -355,13 +356,13 @@
         <!-- Existing Visitor Login Form (Email + Password) -->
         <form id="loginForm" class="form-box active" autocomplete="off" onsubmit="handleVisitorLogin(event)">
             <label>Verified Email Address</label>
-            <input type="text" inputmode="email" id="loginEmail" name="visitor_login_field_x1"
-                   autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
+            <input type="text" inputmode="email" id="loginEmail" name="visitor_login_field_nocache"
+                   autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"
                    placeholder="Enter your registered email" required>
 
             <label>Password</label>
             <div class="pass-wrap">
-                <input type="password" id="loginPassword" name="visitor_login_pass_x1"
+                <input type="password" id="loginPassword" name="visitor_login_pass_nocache"
                        autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
                        placeholder="Enter your password" required>
                 <button type="button" class="toggle-eye" onclick="togglePass('loginPassword', this)" title="Show/Hide Password">👁️</button>
@@ -373,13 +374,13 @@
         <!-- New Visitor Sign Up Form (Full Name + Password + Email OTP) -->
         <form id="signupForm" class="form-box" autocomplete="off" onsubmit="handleVisitorSignup(event)">
             <label>Full Name</label>
-            <input type="text" id="signupName" name="visitor_fullname_field_x2"
-                   autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
+            <input type="text" id="signupName" name="visitor_fullname_nocache"
+                   autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"
                    placeholder="Enter your full name" required>
 
             <label>Create Password (Min 6 Characters)</label>
             <div class="pass-wrap">
-                <input type="password" id="signupPassword" name="visitor_newpass_field_x2"
+                <input type="password" id="signupPassword" name="visitor_newpass_nocache"
                        autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
                        minlength="6" placeholder="Create a strong password" required>
                 <button type="button" class="toggle-eye" onclick="togglePass('signupPassword', this)" title="Show/Hide Password">👁️</button>
@@ -387,7 +388,7 @@
 
             <label>Confirm Password</label>
             <div class="pass-wrap">
-                <input type="password" id="signupConfirmPassword" name="visitor_confirmpass_field_x2"
+                <input type="password" id="signupConfirmPassword" name="visitor_confirmpass_nocache"
                        autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
                        minlength="6" placeholder="Re-enter your password" required>
                 <button type="button" class="toggle-eye" onclick="togglePass('signupConfirmPassword', this)" title="Show/Hide Password">👁️</button>
@@ -395,16 +396,16 @@
 
             <label>Email Address (OTP Verification)</label>
             <div class="email-otp-row">
-                <input type="text" inputmode="email" id="signupEmail" name="visitor_email_field_x3"
-                       autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
+                <input type="text" inputmode="email" id="signupEmail" name="visitor_email_nocache"
+                       autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"
                        placeholder="Enter your email address" required>
                 <button type="button" class="btn-otp" id="sendOtpBtn" onclick="sendOtp()">Send OTP</button>
             </div>
 
             <div id="otpSection" style="display: none;">
                 <label>6-Digit Verification Code</label>
-                <input type="text" inputmode="numeric" id="signupOtp" name="visitor_otp_field_x4"
-                       autocomplete="one-time-code" maxlength="6"
+                <input type="text" inputmode="numeric" id="signupOtp" name="visitor_otp_nocache"
+                       autocomplete="off" maxlength="6"
                        placeholder="Enter 6-digit code from your inbox" required>
                 <button type="submit" class="btn-gold">Verify &amp; Mint Visitor Pass →</button>
             </div>
@@ -418,6 +419,32 @@
     </div>
 
     <script>
+        function wipeAllFields() {
+            localStorage.removeItem('museum_visitor');
+            localStorage.removeItem('museum_admin');
+            sessionStorage.clear();
+            document.getElementById('loginForm').reset();
+            document.getElementById('signupForm').reset();
+            document.querySelectorAll('input').forEach(inp => {
+                inp.value = '';
+                inp.setAttribute('readonly', 'readonly');
+            });
+            document.getElementById('statusMsg').textContent = '';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            wipeAllFields();
+            setTimeout(wipeAllFields, 60);
+            setTimeout(wipeAllFields, 250);
+        });
+
+        window.addEventListener('pageshow', (event) => {
+            wipeAllFields();
+            if (event.persisted) {
+                window.location.replace('welcome.html');
+            }
+        });
+
         function togglePass(inputId, btn) {
             const el = document.getElementById(inputId);
             el.removeAttribute('readonly');
@@ -501,6 +528,12 @@
             const email = document.getElementById('loginEmail').value.trim();
             const password = document.getElementById('loginPassword').value;
 
+            if (!email || !password) {
+                msg.style.color = '#dc2626';
+                msg.textContent = 'Please enter both email and password.';
+                return;
+            }
+
             msg.style.color = '#b45309';
             msg.textContent = 'Verifying visitor credentials...';
 
@@ -512,8 +545,9 @@
                 });
                 const data = await res.json();
                 if (res.ok && data.success) {
+                    wipeAllFields();
                     localStorage.setItem('museum_visitor', JSON.stringify(data.visitor));
-                    window.location.href = 'index.html';
+                    window.location.replace('index.html');
                 } else {
                     msg.style.color = '#dc2626';
                     msg.textContent = data.error || 'Login failed.';

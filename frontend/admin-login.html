@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Curator Admin Login — Imperial Heritage Museum</title>
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Curator Admin Login — AR/VR-Based Museum and Heritage Management System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,7 +37,6 @@
             position: relative;
         }
 
-        /* Subtle Architectural Heritage Lattice */
         body::before {
             content: '';
             position: fixed;
@@ -45,7 +47,6 @@
             z-index: 0;
         }
 
-        /* Rotating Decorative Mandala Ring */
         .heritage-ring {
             position: fixed;
             width: 540px;
@@ -205,7 +206,6 @@
             padding: 4px;
         }
 
-        /* Alabaster & Brass CAPTCHA Row */
         .captcha-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -331,24 +331,24 @@
 
     <div class="login-card">
         <div class="top-accent-bar"></div>
-        <a href="welcome.html" class="home-btn" title="Back to Home">🏠</a>
+        <a href="welcome.html" class="home-btn" title="Back to Home" onclick="wipeAdminFields()">🏠</a>
 
         <div class="avatar-circle">👤</div>
         <div><span class="badge-tag">❖ Curator Vault Access</span></div>
         <h2>Curator Admin Login</h2>
         <p class="subtext">Sign in with your official museum archivist credentials</p>
 
-        <form autocomplete="off" onsubmit="handleAdminLogin(event)">
+        <form id="adminLoginForm" autocomplete="off" onsubmit="handleAdminLogin(event)">
             <div class="input-group">
                 <span class="input-icon">👤</span>
-                <input type="text" id="adminUser" name="curator_user_field_x1"
-                       placeholder="User Name*" required autocomplete="new-password"
+                <input type="text" id="adminUser" name="curator_user_nocache"
+                       placeholder="User Name*" required autocomplete="off"
                        readonly onfocus="this.removeAttribute('readonly');">
             </div>
 
             <div class="input-group">
                 <span class="input-icon">🔒</span>
-                <input type="password" id="adminPass" name="curator_pass_field_x2"
+                <input type="password" id="adminPass" name="curator_pass_nocache"
                        placeholder="Password*" required autocomplete="new-password"
                        readonly onfocus="this.removeAttribute('readonly');">
                 <button type="button" class="eye-btn" onclick="togglePassword()" title="Show/Hide Password">👁️</button>
@@ -359,7 +359,7 @@
                     <span class="captcha-text" id="captchaCode">mrb6Fl</span>
                     <button type="button" class="refresh-btn" onclick="generateCaptcha()" title="Refresh CAPTCHA">↻</button>
                 </div>
-                <input type="text" class="captcha-input" id="captchaInput" name="curator_captcha_x3"
+                <input type="text" class="captcha-input" id="captchaInput" name="curator_captcha_nocache"
                        placeholder="Enter CAPTCHA*" required autocomplete="off">
             </div>
 
@@ -379,6 +379,18 @@
         };
 
         let currentCaptcha = '';
+
+        function wipeAdminFields() {
+            localStorage.removeItem('museum_admin');
+            localStorage.removeItem('museum_visitor');
+            sessionStorage.clear();
+            document.getElementById('adminLoginForm').reset();
+            document.querySelectorAll('input').forEach(inp => {
+                inp.value = '';
+                if (inp.id !== 'captchaInput') inp.setAttribute('readonly', 'readonly');
+            });
+            document.getElementById('errorMsg').textContent = '';
+        }
 
         function generateCaptcha() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
@@ -411,19 +423,32 @@
             }
 
             if (ALLOWED_ADMINS[username] && ALLOWED_ADMINS[username] === password) {
+                wipeAdminFields();
                 localStorage.setItem('museum_admin', JSON.stringify({
                     role: 'admin',
                     username: username,
                     loginTime: new Date().toISOString()
                 }));
-                window.location.href = 'admin-dashboard.html';
+                window.location.replace('admin-dashboard.html');
             } else {
                 errorDiv.textContent = 'Invalid Official User Name or Password.';
                 generateCaptcha();
             }
         }
 
-        generateCaptcha();
+        window.addEventListener('DOMContentLoaded', () => {
+            wipeAdminFields();
+            generateCaptcha();
+            setTimeout(() => { wipeAdminFields(); generateCaptcha(); }, 60);
+        });
+
+        window.addEventListener('pageshow', (event) => {
+            wipeAdminFields();
+            generateCaptcha();
+            if (event.persisted) {
+                window.location.replace('welcome.html');
+            }
+        });
     </script>
 </body>
 </html>
