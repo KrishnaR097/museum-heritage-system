@@ -1,3 +1,4 @@
+
 # 🏛️ AR/VR-Based Museum and Heritage Management System
 
 An integrated relational database and browser-based spatial computing platform built for the **Database Management Systems (CD252IA)** course at **RV College of Engineering®, Bengaluru (Dept. of CSE — AI & ML)**.
@@ -68,3 +69,7 @@ museum-heritage-system/
 ├── .gitignore
 ├── museum_db_dump.sql         # Full MySQL schema, triggers, procedures & seed data
 └── README.md
+
+
+## Author & Contributors
+- **Krishna Rathod** ([@KrishnaR097](https://github.com/KrishnaR097)) — USN: `1RV24CI053`, Dept. of CSE (AI & ML), RV College of Engineering®, Bengaluru
