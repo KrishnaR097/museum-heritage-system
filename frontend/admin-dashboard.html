@@ -30,7 +30,6 @@
             position: relative;
         }
 
-        /* Subtle Architectural Heritage Lattice */
         body::before {
             content: '';
             position: fixed;
@@ -48,13 +47,14 @@
             margin: 0 auto;
         }
 
+        /* Top Bar with Top-Left Three-Line Menu Button */
         .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             background: var(--card-white);
             backdrop-filter: blur(14px);
-            padding: 1.15rem 1.7rem;
+            padding: 1.05rem 1.5rem;
             border-radius: 20px;
             border: 1px solid var(--border-gold);
             margin-bottom: 1.6rem;
@@ -63,14 +63,215 @@
             gap: 1rem;
         }
 
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .hamburger-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(217, 119, 6, 0.4);
+            background: #fffbeb;
+            color: var(--gold-rich);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .hamburger-btn:hover {
+            background: #fef3c7;
+            border-color: var(--gold-bright);
+            transform: translateY(-1px);
+        }
+        .hamburger-btn span {
+            display: block;
+            width: 20px;
+            height: 2.5px;
+            background: var(--gold-rich);
+            border-radius: 2px;
+        }
+
         .topbar h2 {
             font-family: 'Cinzel', serif;
             color: var(--text-ink);
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             font-weight: 800;
             margin-bottom: 2px;
         }
 
+        .active-view-pill {
+            display: inline-block;
+            background: #fef3c7;
+            color: var(--gold-rich);
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+
+        /* Slide-Out Left Navigation Drawer */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(28, 25, 23, 0.42);
+            backdrop-filter: blur(3px);
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 300px;
+            max-width: 85vw;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.99);
+            border-right: 1px solid var(--border-gold);
+            box-shadow: 16px 0 42px rgba(28, 25, 23, 0.16);
+            z-index: 100;
+            padding: 1.4rem 1.1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto;
+            transform: translateX(-105%);
+            transition: transform 0.28s ease;
+        }
+        .side-nav.open {
+            transform: translateX(0);
+        }
+
+        .side-nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-gold);
+        }
+        .side-nav-header strong {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            color: var(--gold-rich);
+        }
+
+        .close-nav-btn {
+            background: #f5f5f4;
+            border: none;
+            color: #44403c;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .close-nav-btn:hover { background: #e7e5e4; }
+
+        .nav-section-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #78716c;
+            margin: 0.7rem 0 0.45rem 0.6rem;
+        }
+
+        .nav-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 11px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-ink);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            margin-bottom: 5px;
+            transition: all 0.18s;
+        }
+        .nav-item:hover {
+            background: #fffbeb;
+            color: var(--gold-rich);
+        }
+        .nav-item.active {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: var(--gold-deep);
+            box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.35);
+        }
+
+        .feature-hidden {
+            display: none !important;
+        }
+
+        /* Feature Launcher Hub Cards (Shown on initial load & when clicking Go Back) */
+        .hub-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 1.4rem;
+            margin-bottom: 1.5rem;
+        }
+        .hub-card {
+            background: var(--card-white);
+            border: 1px solid var(--border-gold);
+            border-radius: 22px;
+            padding: 1.7rem;
+            box-shadow: 0 14px 36px rgba(28, 25, 23, 0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .hub-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--gold-bright);
+            box-shadow: 0 20px 42px rgba(180, 83, 9, 0.12);
+        }
+        .hub-card h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold-rich);
+            font-size: 1.12rem;
+            margin-bottom: 0.55rem;
+        }
+        .hub-card p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.55;
+            margin-bottom: 1.2rem;
+        }
+
+        /* Section Go Back Header Bar */
+        .section-back-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.1rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        /* Buttons & Panels */
         .btn {
             background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
             color: #ffffff;
@@ -84,6 +285,9 @@
             font-size: 0.85rem;
             box-shadow: 0 6px 18px rgba(217, 119, 6, 0.22);
             transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
         .btn:hover {
             transform: translateY(-1px);
@@ -95,10 +299,20 @@
         .btn-secondary {
             background: #fffbeb;
             color: var(--gold-rich);
-            border: 1px solid rgba(217, 119, 6, 0.4);
+            border: 1.5px solid rgba(217, 119, 6, 0.4);
             box-shadow: none;
         }
         .btn-secondary:hover { background: #fef3c7; }
+        .btn-excel-green {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(21, 128, 61, 0.22);
+        }
+        .btn-excel-blue {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(3, 105, 161, 0.22);
+        }
         .btn-warn {
             background: #fffbeb;
             color: var(--gold-rich);
@@ -206,116 +420,261 @@
     </style>
 </head>
 <body>
+
+<!-- Slide-Out Left Navigation Drawer (Strictly 3 Feature Options + 3 Portal Links) -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeNavDrawer()"></div>
+<aside class="side-nav" id="sideNav">
+    <div>
+        <div class="side-nav-header">
+            <strong>❖ Curator Menu</strong>
+            <button type="button" class="close-nav-btn" onclick="closeNavDrawer()" title="Close Menu">✕</button>
+        </div>
+
+        <div class="nav-section-label">Curator Sections</div>
+        <button type="button" class="nav-item" data-section="ledgers-bookings" onclick="selectCuratorSection('ledgers-bookings', 'Excel Ledgers, Tours & Feedback', this)">
+            📗 Excel Ledgers, Tours &amp; Feedback
+        </button>
+        <button type="button" class="nav-item" data-section="analytics-editor" onclick="selectCuratorSection('analytics-editor', 'Gallery Analytics, Publish & Audit', this)">
+            📊 Gallery Analytics, Publish &amp; Audit
+        </button>
+        <button type="button" class="nav-item" data-section="manage-catalog" onclick="selectCuratorSection('manage-catalog', 'Manage Artifact Catalog (CRUD)', this)">
+            🗿 Manage Artifact Catalog (CRUD)
+        </button>
+
+        <div class="nav-section-label" style="margin-top: 1.1rem;">Portals &amp; Visual Charts</div>
+        <a href="analytics.html" class="nav-item">📈 Statue Pie Charts &amp; Graphs</a>
+        <a href="index.html" class="nav-item">🧭 Public Explorer Catalog</a>
+        <a href="vr-gallery.html" class="nav-item">🥽 360° Virtual Sanctuary</a>
+    </div>
+
+    <div style="padding-top: 1rem; border-top: 1px solid #f5f5f4;">
+        <button type="button" class="btn btn-danger" style="width: 100%; justify-content: center;" onclick="logoutAdmin()">
+            🚪 Logout Curator Session
+        </button>
+    </div>
+</aside>
+
 <div class="container">
     <div class="topbar">
-        <div>
-            <h2>❖ Curator Admin Dashboard</h2>
-            <small id="adminGreeting" style="color: #78716c; font-weight: 600;">Official Curator Session</small>
+        <div class="topbar-left">
+            <!-- Three-line Hamburger Menu Button -->
+            <button type="button" class="hamburger-btn" onclick="openNavDrawer()" title="Open Curator Menu" aria-label="Open Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div>
+                <h2>❖ Curator Admin Dashboard</h2>
+                <small id="adminGreeting" style="color: #78716c; font-weight: 600;">Official Curator Session</small>
+            </div>
         </div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <a href="index.html" class="btn btn-secondary">🗿 Public Catalog</a>
-            <a href="vr-gallery.html" class="btn btn-secondary">🥽 360° VR Hall</a>
-            <button class="btn btn-danger" onclick="logoutAdmin()">Logout</button>
-        </div>
-    </div>
-
-    <!-- Gallery GROUP BY Analytics Summary -->
-    <div class="panel" style="margin-bottom: 1.5rem;">
-        <h3>📊 Gallery Performance Analytics (4-Table SQL JOIN &amp; GROUP BY)</h3>
-        <div style="overflow-x: auto;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Gallery Hall</th>
-                        <th>Total Exhibits</th>
-                        <th>Cumulative Views</th>
-                        <th>Avg Visitor Rating</th>
-                    </tr>
-                </thead>
-                <tbody id="galleryStatsBody">
-                    <tr><td colspan="4">Loading gallery metrics...</td></tr>
-                </tbody>
-            </table>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span class="active-view-pill" id="activeViewBadge">Select a Curator Feature</span>
+            <button type="button" class="btn btn-secondary" id="topGoBackBtn" style="display: none;" onclick="goBackToMenuHub()">← Go Back</button>
+            <button type="button" class="btn btn-danger" onclick="logoutAdmin()">Logout</button>
         </div>
     </div>
 
-    <div class="grid-2">
-        <!-- Create / Edit Artifact Form -->
-        <div class="panel">
-            <h3 id="formHeading">+ Publish New 3D/AR Artifact</h3>
-            <form onsubmit="saveArtifact(event)" autocomplete="off">
-                <input type="hidden" id="editId">
-
-                <label>Artifact Title*</label>
-                <input type="text" id="artTitle" placeholder="e.g. Hoysala Temple Dancer" required>
-
-                <label>Origin Region*</label>
-                <input type="text" id="artOrigin" placeholder="e.g. Belur, Karnataka" required>
-
-                <label>Discovery / Period Year</label>
-                <input type="number" id="artYear" value="1150" required>
-
-                <label>Gallery Hall</label>
-                <select id="artGallery">
-                    <option value="1">South Indian Metallurgy Hall</option>
-                    <option value="2">Imperial Sculpture Court</option>
-                </select>
-
-                <div id="fileFieldGroup">
-                    <label>3D Model Path (inside /public/)</label>
-                    <input type="text" id="artFile" value="models/shiva.glb">
+    <!-- Curator Feature Selector Hub (Default landing view & returned to via Go Back) -->
+    <div id="curatorHub">
+        <div class="hub-grid">
+            <div class="hub-card" onclick="openSectionByKey('ledgers-bookings', 'Excel Ledgers, Tours & Feedback')">
+                <div>
+                    <h3>📗 Excel Ledgers, Tours &amp; Feedback</h3>
+                    <p>Download auto-synced <code>virtual_tours.xlsx</code> and <code>visitor_feedback.xlsx</code> ledgers and inspect live tour reservations and visitor reviews.</p>
                 </div>
+                <span class="btn" style="align-self: flex-start;">Open Ledgers &amp; Bookings →</span>
+            </div>
 
-                <div style="display: flex; gap: 8px;">
-                    <button type="submit" class="btn" style="flex: 1;" id="saveBtn">Insert into MySQL</button>
-                    <button type="button" class="btn btn-secondary" style="display: none;" id="cancelEditBtn" onclick="resetForm()">Cancel</button>
+            <div class="hub-card" onclick="openSectionByKey('analytics-editor', 'Gallery Analytics, Publish & Audit')">
+                <div>
+                    <h3>📊 Gallery Analytics, Publish &amp; Audit</h3>
+                    <p>View 4-table SQL JOIN gallery metrics, publish new 3D/AR artifacts, and record conservation or SQL audit trigger logs.</p>
                 </div>
-            </form>
-            <p id="artMsg" style="margin-top: 10px; font-weight: 700; font-size: 0.85rem;"></p>
+                <span class="btn" style="align-self: flex-start;">Open Analytics &amp; Audit →</span>
+            </div>
+
+            <div class="hub-card" onclick="openSectionByKey('manage-catalog', 'Manage Artifact Catalog (CRUD)')">
+                <div>
+                    <h3>🗿 Manage Artifact Catalog (CRUD)</h3>
+                    <p>Browse all museum digital twins, inspect live view counters, edit statue metadata, or delete records from MySQL.</p>
+                </div>
+                <span class="btn" style="align-self: flex-start;">Open Artifact Catalog →</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- OPTION 1: Auto-Synced Excel (.xlsx) Ledgers + Virtual Tour Bookings & Visitor Feedback -->
+    <div class="curator-section feature-hidden" id="section-ledgers-bookings">
+        <div class="section-back-bar">
+            <button type="button" class="btn btn-secondary" onclick="goBackToMenuHub()">← Go Back</button>
         </div>
 
-        <!-- Conservation & Restoration Log Form + Live Audit Trail -->
-        <div class="panel">
-            <h3>🛠️ Conservation &amp; SQL Audit Trigger Logs</h3>
-            <form onsubmit="addConservationLog(event)" autocomplete="off" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #f5f5f4;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                    <div>
-                        <label>Select Artifact</label>
-                        <select id="logArtifactId" required></select>
+        <div class="panel" style="margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h3 style="margin-bottom: 0.35rem;">📗 Auto-Stored Excel (.xlsx) Ledgers</h3>
+                    <p style="font-size: 0.84rem; color: var(--text-muted);">
+                        Every virtual tour reservation and visitor review is automatically stored in <code>backend/exports/virtual_tours.xlsx</code> and <code>backend/exports/visitor_feedback.xlsx</code>.
+                    </p>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="/api/admin/export/tours" class="btn btn-excel-green">📥 Download Virtual Tours (.xlsx)</a>
+                    <a href="/api/admin/export/feedback" class="btn btn-excel-blue">📥 Download Visitor Feedback (.xlsx)</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="panel">
+                <h3>📅 Virtual Tour Bookings (Synced to virtual_tours.xlsx)</h3>
+                <div style="overflow-x: auto; max-height: 290px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Visitor</th>
+                                <th>Gallery</th>
+                                <th>Date &amp; Slot</th>
+                            </tr>
+                        </thead>
+                        <tbody id="toursTableBody">
+                            <tr><td colspan="4">Loading bookings...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>⭐ Visitor Feedback (Synced to visitor_feedback.xlsx)</h3>
+                <div style="overflow-x: auto; max-height: 290px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Statue</th>
+                                <th>Visitor</th>
+                                <th>Rating</th>
+                                <th>Comment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedbackTableBody">
+                            <tr><td colspan="4">Loading reviews...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OPTION 2: Gallery Performance Analytics + Publish Artifact + Conservation & SQL Audit Logs -->
+    <div class="curator-section feature-hidden" id="section-analytics-editor">
+        <div class="section-back-bar">
+            <button type="button" class="btn btn-secondary" onclick="goBackToMenuHub()">← Go Back</button>
+        </div>
+
+        <div class="panel" style="margin-bottom: 1.5rem;">
+            <h3>📊 Gallery Performance Analytics (4-Table SQL JOIN &amp; GROUP BY)</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Gallery Hall</th>
+                            <th>Total Exhibits</th>
+                            <th>Cumulative Views</th>
+                            <th>Avg Visitor Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody id="galleryStatsBody">
+                        <tr><td colspan="4">Loading gallery metrics...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <!-- Create / Edit Artifact Form -->
+            <div class="panel">
+                <h3 id="formHeading">+ Publish New 3D/AR Artifact</h3>
+                <form onsubmit="saveArtifact(event)" autocomplete="off">
+                    <input type="hidden" id="editId">
+
+                    <label>Artifact Title*</label>
+                    <input type="text" id="artTitle" placeholder="e.g. Hoysala Temple Dancer" required>
+
+                    <label>Origin Region*</label>
+                    <input type="text" id="artOrigin" placeholder="e.g. Belur, Karnataka" required>
+
+                    <label>Discovery / Period Year</label>
+                    <input type="number" id="artYear" value="1150" required>
+
+                    <label>Gallery Hall</label>
+                    <select id="artGallery">
+                        <option value="1">South Indian Metallurgy Hall</option>
+                        <option value="2">Imperial Sculpture Court</option>
+                    </select>
+
+                    <div id="fileFieldGroup">
+                        <label>3D Model Path (inside /public/)</label>
+                        <input type="text" id="artFile" value="models/shiva.glb">
                     </div>
-                    <div>
-                        <label>Inspection Type</label>
-                        <select id="logAction">
-                            <option value="CONDITION_CHECK">Condition Check</option>
-                            <option value="RESTORATION">Restoration</option>
-                        </select>
-                    </div>
-                </div>
-                <input type="text" id="logNotes" placeholder="Enter conservation notes (e.g. Bronze patina cleaned)..." required>
-                <button type="submit" class="btn" style="width: 100%;">Record Conservation Log</button>
-            </form>
 
-            <div id="auditLogsList" style="max-height: 215px; overflow-y: auto;"></div>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="submit" class="btn" style="flex: 1;" id="saveBtn">Insert into MySQL</button>
+                        <button type="button" class="btn btn-secondary" style="display: none;" id="cancelEditBtn" onclick="resetForm()">Cancel</button>
+                    </div>
+                </form>
+                <p id="artMsg" style="margin-top: 10px; font-weight: 700; font-size: 0.85rem;"></p>
+            </div>
+
+            <!-- Conservation & Restoration Log Form + Live Audit Trail -->
+            <div class="panel">
+                <h3>🛠️ Conservation &amp; SQL Audit Trigger Logs</h3>
+                <form onsubmit="addConservationLog(event)" autocomplete="off" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #f5f5f4;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div>
+                            <label>Select Artifact</label>
+                            <select id="logArtifactId" required></select>
+                        </div>
+                        <div>
+                            <label>Inspection Type</label>
+                            <select id="logAction">
+                                <option value="CONDITION_CHECK">Condition Check</option>
+                                <option value="RESTORATION">Restoration</option>
+                            </select>
+                        </div>
+                    </div>
+                    <input type="text" id="logNotes" placeholder="Enter conservation notes (e.g. Bronze patina cleaned)..." required>
+                    <button type="submit" class="btn" style="width: 100%;">Record Conservation Log</button>
+                </form>
+
+                <div id="auditLogsList" style="max-height: 235px; overflow-y: auto;"></div>
+            </div>
         </div>
     </div>
 
-    <!-- Full Catalog Table with Edit & Delete -->
-    <div class="panel">
-        <h3>🗿 Manage Artifact Catalog (Live CRUD)</h3>
-        <div style="overflow-x: auto;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Title</th>
-                        <th>Origin</th>
-                        <th>Gallery</th>
-                        <th>Views</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="catalogTableBody"></tbody>
-            </table>
+    <!-- OPTION 3: Manage Artifact Catalog (Live CRUD) -->
+    <div class="curator-section feature-hidden" id="section-manage-catalog">
+        <div class="section-back-bar">
+            <button type="button" class="btn btn-secondary" onclick="goBackToMenuHub()">← Go Back</button>
+        </div>
+
+        <div class="panel">
+            <h3>🗿 Manage Artifact Catalog (Live CRUD)</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Origin</th>
+                            <th>Gallery</th>
+                            <th>Views</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="catalogTableBody"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
@@ -334,8 +693,55 @@
         window.location.href = 'welcome.html';
     }
 
+    function openNavDrawer() {
+        document.getElementById('sideNav').classList.add('open');
+        document.getElementById('drawerBackdrop').classList.add('open');
+    }
+
+    function closeNavDrawer() {
+        document.getElementById('sideNav').classList.remove('open');
+        document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    function selectCuratorSection(sectionKey, labelText, clickedBtn) {
+        document.querySelectorAll('.side-nav .nav-item[data-section]').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        if (clickedBtn) clickedBtn.classList.add('active');
+
+        document.getElementById('curatorHub').classList.add('feature-hidden');
+
+        document.querySelectorAll('.curator-section').forEach(sec => {
+            sec.classList.add('feature-hidden');
+        });
+
+        const target = document.getElementById(`section-${sectionKey}`);
+        if (target) target.classList.remove('feature-hidden');
+
+        document.getElementById('activeViewBadge').textContent = labelText;
+        document.getElementById('topGoBackBtn').style.display = 'inline-flex';
+        closeNavDrawer();
+    }
+
+    function openSectionByKey(sectionKey, labelText) {
+        const navBtn = document.querySelector(`.side-nav .nav-item[data-section="${sectionKey}"]`);
+        selectCuratorSection(sectionKey, labelText, navBtn);
+    }
+
+    function goBackToMenuHub() {
+        document.querySelectorAll('.side-nav .nav-item[data-section]').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelectorAll('.curator-section').forEach(sec => {
+            sec.classList.add('feature-hidden');
+        });
+        document.getElementById('curatorHub').classList.remove('feature-hidden');
+        document.getElementById('activeViewBadge').textContent = 'Select a Curator Feature';
+        document.getElementById('topGoBackBtn').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     async function refreshAll() {
-        // 1. Load artifacts for table & dropdown
         const artRes = await fetch('/api/artifacts');
         const artifacts = await artRes.json();
 
@@ -357,9 +763,26 @@
             </tr>
         `).join('');
 
-        // 2. Load conservation logs & gallery GROUP BY analytics
         const ovRes = await fetch('/api/admin/overview');
         const ov = await ovRes.json();
+
+        document.getElementById('toursTableBody').innerHTML = (ov.tours || []).map(t => `
+            <tr>
+                <td><strong>#${t.tour_id}</strong></td>
+                <td><strong>${t.full_name || 'Guest'}</strong><br><small style="color:#78716c;">${t.email || ''}</small></td>
+                <td>${t.gallery_name || '-'}</td>
+                <td><span class="badge">${t.tour_date} (${t.tour_slot})</span></td>
+            </tr>
+        `).join('') || '<tr><td colspan="4" style="color:#78716c;">No virtual tours booked yet.</td></tr>';
+
+        document.getElementById('feedbackTableBody').innerHTML = (ov.feedbacks || []).map(f => `
+            <tr>
+                <td><strong>${f.artifact_title || '-'}</strong></td>
+                <td>${f.full_name || 'Visitor'}</td>
+                <td><strong>${'⭐'.repeat(f.rating || 5)}</strong></td>
+                <td>${f.comment || ''}</td>
+            </tr>
+        `).join('') || '<tr><td colspan="4" style="color:#78716c;">No visitor reviews submitted yet.</td></tr>';
 
         document.getElementById('galleryStatsBody').innerHTML = (ov.galleryStats || []).map(g => `
             <tr>
@@ -380,6 +803,8 @@
     }
 
     function startEdit(item) {
+        openSectionByKey('analytics-editor', 'Gallery Analytics, Publish & Audit');
+
         document.getElementById('editId').value = item.artifact_id;
         document.getElementById('artTitle').value = item.title;
         document.getElementById('artOrigin').value = item.origin_region || '';
@@ -388,6 +813,7 @@
         document.getElementById('saveBtn').textContent = 'Update Record';
         document.getElementById('cancelEditBtn').style.display = 'inline-block';
         document.getElementById('fileFieldGroup').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function resetForm() {

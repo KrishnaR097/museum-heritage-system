@@ -169,6 +169,18 @@
             margin-bottom: 1.4rem;
         }
 
+        .redirect-banner {
+            display: none;
+            background: #fffbeb;
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            color: #92400e;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 9px 12px;
+            border-radius: 10px;
+            margin-bottom: 1.1rem;
+        }
+
         .tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -348,6 +360,10 @@
         <h2>AR/VR Heritage Gallery</h2>
         <p class="subtitle">Authenticate your email &amp; password pass to inspect 3D temple sculptures, enter 360° VR halls, and reserve guided tours.</p>
 
+        <div id="redirectBanner" class="redirect-banner">
+            🔒 Sign in to open your scanned WebAR sculpture exhibit.
+        </div>
+
         <div class="tabs">
             <button type="button" class="tab-btn active" id="tabLogin" onclick="switchTab('login', true)">Member Login</button>
             <button type="button" class="tab-btn" id="tabSignup" onclick="switchTab('signup', true)">New Pass</button>
@@ -419,6 +435,20 @@
     </div>
 
     <script>
+        const pageParams = new URLSearchParams(window.location.search);
+        const redirectTarget = pageParams.get('redirect');
+
+        if (redirectTarget && redirectTarget.startsWith('/')) {
+            document.getElementById('redirectBanner').style.display = 'block';
+        }
+
+        function getPostLoginDestination() {
+            if (redirectTarget && redirectTarget.startsWith('/') && !redirectTarget.startsWith('//')) {
+                return redirectTarget;
+            }
+            return 'index.html';
+        }
+
         function wipeAllFields() {
             localStorage.removeItem('museum_visitor');
             localStorage.removeItem('museum_admin');
@@ -547,7 +577,7 @@
                 if (res.ok && data.success) {
                     wipeAllFields();
                     localStorage.setItem('museum_visitor', JSON.stringify(data.visitor));
-                    window.location.replace('index.html');
+                    window.location.replace(getPostLoginDestination());
                 } else {
                     msg.style.color = '#dc2626';
                     msg.textContent = data.error || 'Login failed.';
@@ -591,7 +621,7 @@
                     loginInput.value = email;
                     switchTab('login', false);
                     msg.style.color = '#15803d';
-                    msg.textContent = '✓ Account created! Enter your password below to enter the gallery.';
+                    msg.textContent = '✓ Account created! Enter your password below to enter the exhibit.';
                 } else {
                     msg.style.color = '#dc2626';
                     msg.textContent = data.error || 'OTP verification failed.';

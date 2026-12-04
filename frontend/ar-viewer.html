@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>WebAR Artifact Inspection — Imperial Heritage Museum</title>
     <!-- Google Model Viewer -->
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
@@ -32,7 +35,6 @@
             overflow: hidden;
         }
 
-        /* Subtle Heritage Lattice Background */
         body::before {
             content: '';
             position: fixed;
@@ -93,7 +95,6 @@
             --poster-color: transparent;
         }
 
-        /* Top-left Info Toggle Pill */
         #toggle-info-btn {
             position: absolute;
             top: 16px;
@@ -117,7 +118,6 @@
             color: var(--gold-rich);
         }
 
-        /* Custom floating AR button */
         #custom-ar-button {
             position: absolute;
             top: 16px;
@@ -143,7 +143,6 @@
             box-shadow: 0 12px 26px rgba(217, 119, 6, 0.38);
         }
 
-        /* Compact bottom-left Alabaster & Gold info card */
         #meta-card {
             position: absolute;
             bottom: 18px;
@@ -175,7 +174,6 @@
             color: var(--text-muted);
         }
 
-        /* Bottom-right Audio & Reviews Drawer Toggle */
         #open-drawer-btn {
             position: absolute;
             bottom: 18px;
@@ -198,7 +196,6 @@
             transform: translateY(-1px);
         }
 
-        /* Slide-over Alabaster Drawer for Audio Guide, AR QR Code & Visitor Feedback */
         #side-drawer {
             position: fixed;
             top: 0;
@@ -309,7 +306,6 @@
         <button id="open-drawer-btn" onclick="toggleDrawer()">🎧 Audio & Reviews</button>
     </div>
 
-    <!-- Alabaster & Gold Slide-over Drawer -->
     <aside id="side-drawer">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid rgba(180,83,9,0.2);">
             <strong style="font-family: 'Cinzel', serif; font-size: 1.05rem; color: #1c1917;">❖ Exhibit Tools</strong>
@@ -326,10 +322,11 @@
 
         <div class="drawer-section">
             <h3>📱 Mobile AR QR Code</h3>
-            <p style="font-size: 0.8rem; color: #57534e; margin: 0 0 10px 0;">Scan with your phone camera to place this sculpture in AR:</p>
+            <p style="font-size: 0.8rem; color: #57534e; margin: 0 0 10px 0;">Scan with your phone camera to log in and place this sculpture in AR:</p>
             <div style="background: #faf8f5; border: 1px solid rgba(180,83,9,0.22); border-radius: 14px; padding: 10px; display: inline-block;">
                 <img id="ar-qr-code" alt="AR QR Code" style="width: 135px; height: 135px; display: block;" />
             </div>
+            <p id="qr-network-hint" style="font-size: 0.72rem; color: #78716c; margin: 8px 0 0 0; word-break: break-all;"></p>
         </div>
 
         <div class="drawer-section" style="border-bottom: none;">
@@ -352,12 +349,39 @@
     </aside>
 
     <script>
+        function requireVisitorAuth() {
+            const raw = localStorage.getItem('museum_visitor');
+            if (!raw) {
+                const target = encodeURIComponent(window.location.pathname + window.location.search);
+                window.location.replace(`/visitor-login.html?redirect=${target}`);
+                return null;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.email) {
+                    throw new Error('Invalid session');
+                }
+                return parsed;
+            } catch (e) {
+                localStorage.removeItem('museum_visitor');
+                const target = encodeURIComponent(window.location.pathname + window.location.search);
+                window.location.replace(`/visitor-login.html?redirect=${target}`);
+                return null;
+            }
+        }
+
+        const visitor = requireVisitorAuth();
+
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted || !localStorage.getItem('museum_visitor')) {
+                requireVisitorAuth();
+            }
+        });
+
         const urlParams = new URLSearchParams(window.location.search);
         const artifactId = urlParams.get('id') || 2;
-        const visitor = JSON.parse(localStorage.getItem('museum_visitor') || 'null');
         let currentArtifact = {};
 
-        // Pre-fill visitor name if logged in
         if (visitor && visitor.full_name) {
             document.getElementById('fb-name').value = visitor.full_name;
         }
@@ -377,6 +401,22 @@
             window.speechSynthesis.cancel();
             const text = `${currentArtifact.title || 'Museum Artifact'}. Originating from ${currentArtifact.origin_region || 'ancient India'}, dating to the ${currentArtifact.era_name || 'classical'} era.`;
             window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+        }
+
+        async function buildMobileArUrl() {
+            let baseOrigin = window.location.origin;
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                try {
+                    const netRes = await fetch('/api/network-info');
+                    const netData = await netRes.json();
+                    if (netData.ip && netData.ip !== 'localhost') {
+                        baseOrigin = `http://${netData.ip}:${netData.port}`;
+                    }
+                } catch (e) {
+                    console.warn('Unable to resolve LAN IP:', e);
+                }
+            }
+            return `${baseOrigin}${window.location.pathname}${window.location.search}`;
         }
 
         async function loadReviews() {
@@ -411,7 +451,7 @@
                     })
                 });
                 const data = await res.json();
-                msg.textContent = data.success ? '✓ Review saved to MySQL!' : data.error;
+                msg.textContent = data.success ? '✓ ' + data.message : data.error;
                 msg.style.color = data.success ? '#15803d' : '#dc2626';
                 if (data.success) {
                     document.getElementById('fb-comment').value = '';
@@ -424,6 +464,7 @@
         });
 
         async function loadArtifact() {
+            if (!visitor) return;
             try {
                 const res = await fetch(`/api/artifacts/${artifactId}`);
                 const data = await res.json();
@@ -435,18 +476,18 @@
                 document.getElementById('artifact-origin').textContent = data.origin_region || 'Unknown';
 
                 const viewer = document.getElementById('ar-model');
-                // Full URL path so Google Scene Viewer can fetch it from mobile
                 viewer.src = `${window.location.origin}/public/${data.file_path}`;
 
-                // Set QR Code for mobile AR scanning
+                const mobileArUrl = await buildMobileArUrl();
                 document.getElementById('ar-qr-code').src =
-                    `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(window.location.href)}`;
+                    `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(mobileArUrl)}`;
+                document.getElementById('qr-network-hint').textContent = mobileArUrl;
 
                 await fetch('/api/interactions', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        visitor_id: visitor ? visitor.visitor_id : 1,
+                        visitor_id: visitor.visitor_id || 1,
                         artifact_id: artifactId,
                         mode: 'AR_SCAN',
                         dwell_time: 20
@@ -458,8 +499,10 @@
             }
         }
 
-        loadArtifact();
-        loadReviews();
+        if (visitor) {
+            loadArtifact();
+            loadReviews();
+        }
     </script>
 </body>
 </html>

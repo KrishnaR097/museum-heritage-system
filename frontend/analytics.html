@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statue Analytics &amp; Charts — Imperial Heritage Museum</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-alabaster: #faf8f5;
+            --gold-bright: #d97706;
+            --gold-rich: #b45309;
+            --text-ink: #1c1917;
+            --text-muted: #57534e;
+            --border-gold: rgba(180, 83, 9, 0.22);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #f7f2e8 50%, #efe7d8 100%);
+            color: var(--text-ink);
+            min-height: 100vh;
+            padding-bottom: 3rem;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-gold);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            box-shadow: 0 4px 18px rgba(28, 25, 23, 0.05);
+        }
+
+        header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-ink);
+        }
+
+        .nav-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-nav {
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            background: #fffbeb;
+            color: var(--gold-rich);
+            transition: all 0.2s;
+        }
+        .btn-nav:hover {
+            background: #fef3c7;
+            transform: translateY(-1px);
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 1.8rem auto;
+            padding: 0 1.4rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--border-gold);
+            border-radius: 18px;
+            padding: 1.2rem 1.3rem;
+            box-shadow: 0 10px 26px rgba(28, 25, 23, 0.05);
+        }
+        .kpi-label {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+        }
+        .kpi-val {
+            font-family: 'Cinzel', serif;
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--gold-rich);
+            margin-top: 6px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 1.4rem;
+            margin-bottom: 1.8rem;
+        }
+
+        @media (max-width: 600px) {
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid var(--border-gold);
+            border-radius: 22px;
+            padding: 1.4rem;
+            box-shadow: 0 14px 34px rgba(28, 25, 23, 0.06);
+        }
+        .chart-card h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            color: var(--text-ink);
+            margin-bottom: 0.25rem;
+        }
+        .chart-card p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+        .canvas-box {
+            position: relative;
+            height: 290px;
+            width: 100%;
+        }
+
+        .leaderboard-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid var(--border-gold);
+            border-radius: 22px;
+            padding: 1.4rem;
+            box-shadow: 0 14px 34px rgba(28, 25, 23, 0.06);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.8rem;
+            font-size: 0.88rem;
+        }
+        th, td {
+            padding: 11px 14px;
+            text-align: left;
+            border-bottom: 1px solid #f5f5f4;
+        }
+        th {
+            background: #fffbeb;
+            color: var(--gold-rich);
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .badge-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: #fef3c7;
+            color: #92400e;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📊 Museum Telemetry &amp; Statue Analytics</h1>
+        <div class="nav-group">
+            <a href="index.html" class="btn-nav">🏛️ Gallery Catalog</a>
+            <a href="admin-dashboard.html" class="btn-nav">🛡️ Admin Portal &amp; Excel Logs</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- KPI Summary Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Digital Twins</div>
+                <div class="kpi-val" id="kpi-artifacts">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Total Statue Views</div>
+                <div class="kpi-val" id="kpi-views">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Visitor Reviews</div>
+                <div class="kpi-val" id="kpi-reviews">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Virtual Tours Booked</div>
+                <div class="kpi-val" id="kpi-tours">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Avg Inspection Dwell</div>
+                <div class="kpi-val" id="kpi-dwell">-</div>
+            </div>
+        </div>
+
+        <!-- Pie Charts & Bar Graphs -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h2>🏆 Most Viewed Statues (Bar Graph)</h2>
+                <p>Live view counts incremented automatically via MySQL telemetry triggers.</p>
+                <div class="canvas-box">
+                    <canvas id="mostViewedBarChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>🥧 View Share by Top Statues (Pie Chart)</h2>
+                <p>Proportional audience attention across the top inspected sculptures.</p>
+                <div class="canvas-box">
+                    <canvas id="mostViewedPieChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>⭐ Most Liked &amp; Highest-Rated Statues (Graph)</h2>
+                <p>Average visitor star rating (out of 5) and positive like count (4–5★) per statue.</p>
+                <div class="canvas-box">
+                    <canvas id="mostLikedChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>🧭 Gallery Popularity Distribution (Doughnut Chart)</h2>
+                <p>Total views distributed across museum gallery halls.</p>
+                <div class="canvas-box">
+                    <canvas id="galleryDoughnutChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Combined Leaderboard Table -->
+        <div class="leaderboard-card">
+            <h2 style="font-family: 'Cinzel', serif; font-size: 1.1rem;">📜 Most Viewed &amp; Most Liked Statue Rankings</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Statue / Artifact</th>
+                        <th>Gallery</th>
+                        <th>Total Views</th>
+                        <th>Avg Rating</th>
+                        <th>Visitor Likes (4–5★)</th>
+                        <th>Total Reviews</th>
+                    </tr>
+                </thead>
+                <tbody id="ranking-tbody">
+                    <tr><td colspan="7">Loading analytics from MySQL...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const palette = [
+            '#d97706', '#0284c7', '#15803d', '#9333ea',
+            '#dc2626', '#0d9488', '#ea580c', '#4f46e5'
+        ];
+
+        async function renderAnalytics() {
+            try {
+                const res = await fetch('/api/analytics');
+                const data = await res.json();
+
+                document.getElementById('kpi-artifacts').textContent = data.stats.total_artifacts;
+                document.getElementById('kpi-views').textContent = data.stats.total_views;
+                document.getElementById('kpi-reviews').textContent = data.stats.total_reviews;
+                document.getElementById('kpi-tours').textContent = data.stats.total_tours;
+                document.getElementById('kpi-dwell').textContent = `${data.stats.avg_dwell_sec}s`;
+
+                const topViewed = data.topArtifacts || [];
+                const mostLiked = data.mostLiked || [];
+                const galleries = data.galleryDistribution || [];
+
+                // 1. Most Viewed Statues - Bar Chart
+                new Chart(document.getElementById('mostViewedBarChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: topViewed.map(a => a.title),
+                        datasets: [{
+                            label: 'Total Views',
+                            data: topViewed.map(a => a.view_count),
+                            backgroundColor: '#d97706',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+
+                // 2. Most Viewed Statues - Pie Chart
+                new Chart(document.getElementById('mostViewedPieChart'), {
+                    type: 'pie',
+                    data: {
+                        labels: topViewed.map(a => a.title),
+                        datasets: [{
+                            data: topViewed.map(a => a.view_count),
+                            backgroundColor: palette,
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
+                        }
+                    }
+                });
+
+                // 3. Most Liked / Highest Rated Statues - Grouped Bar Graph
+                new Chart(document.getElementById('mostLikedChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: mostLiked.map(a => a.title),
+                        datasets: [
+                            {
+                                label: 'Average Rating (★ / 5)',
+                                data: mostLiked.map(a => Number(a.avg_rating)),
+                                backgroundColor: '#f59e0b',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Likes (4–5★ Reviews)',
+                                data: mostLiked.map(a => Number(a.likes_count)),
+                                backgroundColor: '#15803d',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+
+                // 4. Gallery Views Distribution - Doughnut Chart
+                new Chart(document.getElementById('galleryDoughnutChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: galleries.map(g => g.gallery_name),
+                        datasets: [{
+                            data: galleries.map(g => Number(g.total_views)),
+                            backgroundColor: ['#b45309', '#0369a1', '#15803d', '#7c3aed'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
+                        }
+                    }
+                });
+
+                // Populate Ranking Table
+                document.getElementById('ranking-tbody').innerHTML = mostLiked.map((item, idx) => `
+                    <tr>
+                        <td><strong>#${idx + 1}</strong></td>
+                        <td><strong>${item.title}</strong></td>
+                        <td>${item.gallery_name || 'Main Hall'}</td>
+                        <td><span class="badge-pill">👁️ ${item.view_count} views</span></td>
+                        <td><strong>⭐ ${Number(item.avg_rating).toFixed(1)} / 5</strong></td>
+                        <td>👍 ${item.likes_count}</td>
+                        <td>${item.review_count}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error('Analytics load error:', err);
+            }
+        }
+
+        renderAnalytics();
+    </script>
+</body>
+</html>

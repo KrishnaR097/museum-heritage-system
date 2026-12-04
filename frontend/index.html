@@ -28,6 +28,7 @@
             --card-white: rgba(255, 255, 255, 0.95);
             --gold-bright: #d97706;
             --gold-rich: #b45309;
+            --gold-deep: #78350f;
             --text-ink: #1c1917;
             --text-muted: #57534e;
             --border-gold: rgba(180, 83, 9, 0.22);
@@ -55,6 +56,7 @@
             z-index: 0;
         }
 
+        /* Top Bar with Top-Left Three-Line Menu Button */
         .top-bar {
             position: relative;
             z-index: 2;
@@ -68,6 +70,40 @@
             flex-wrap: wrap;
             gap: 0.8rem;
         }
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .hamburger-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            border: 1.5px solid rgba(217, 119, 6, 0.4);
+            background: #fffbeb;
+            color: var(--gold-rich);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .hamburger-btn:hover {
+            background: #fef3c7;
+            border-color: var(--gold-bright);
+            transform: translateY(-1px);
+        }
+        .hamburger-btn span {
+            display: block;
+            width: 19px;
+            height: 2.5px;
+            background: var(--gold-rich);
+            border-radius: 2px;
+        }
+
         .brand-tag {
             font-family: 'Cinzel', serif;
             font-weight: 800;
@@ -80,6 +116,121 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Slide-Out Left Navigation Drawer */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(28, 25, 23, 0.42);
+            backdrop-filter: blur(3px);
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 295px;
+            max-width: 85vw;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.99);
+            border-right: 1px solid var(--border-gold);
+            box-shadow: 16px 0 42px rgba(28, 25, 23, 0.16);
+            z-index: 100;
+            padding: 1.4rem 1.1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto;
+            transform: translateX(-105%);
+            transition: transform 0.28s ease;
+        }
+        .side-nav.open {
+            transform: translateX(0);
+        }
+
+        .side-nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-gold);
+        }
+        .side-nav-header strong {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            color: var(--gold-rich);
+        }
+
+        .close-nav-btn {
+            background: #f5f5f4;
+            border: none;
+            color: #44403c;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .close-nav-btn:hover { background: #e7e5e4; }
+
+        .nav-section-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #78716c;
+            margin: 0.9rem 0 0.45rem 0.6rem;
+        }
+
+        .nav-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 11px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-ink);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            margin-bottom: 4px;
+            transition: all 0.18s;
+        }
+        .nav-item:hover {
+            background: #fffbeb;
+            color: var(--gold-rich);
+        }
+        .nav-item.active {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: var(--gold-deep);
+            box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.35);
+        }
+
+        .feature-hidden {
+            display: none !important;
+        }
+
+        .go-back-bar {
+            max-width: 1200px;
+            margin: 0 auto 1.2rem auto;
+            display: flex;
+            justify-content: flex-start;
         }
 
         header {
@@ -287,8 +438,46 @@
     </style>
 </head>
 <body>
+
+    <!-- Slide-Out Left Navigation Drawer -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeNavDrawer()"></div>
+    <aside class="side-nav" id="sideNav">
+        <div>
+            <div class="side-nav-header">
+                <strong>❖ Explorer Menu</strong>
+                <button type="button" class="close-nav-btn" onclick="closeNavDrawer()" title="Close Menu">✕</button>
+            </div>
+
+            <button type="button" class="nav-item" data-view="kpis" onclick="selectExplorerView('kpis', this)">
+                📊 Live Telemetry KPIs Only
+            </button>
+            <button type="button" class="nav-item" data-view="catalog" onclick="selectExplorerView('catalog', this)">
+                🗿 Artifacts Catalog Only
+            </button>
+
+            <div class="nav-section-label">XR Experiences &amp; Analytics</div>
+            <a href="vr-gallery.html" class="nav-item">🥽 Enter 360° Virtual Gallery</a>
+            <a href="book-tour.html" class="nav-item">📅 Book Virtual Tour</a>
+            <a href="analytics.html" class="nav-item">📈 Statue Charts &amp; Pie Analytics</a>
+        </div>
+
+        <div style="padding-top: 1rem; border-top: 1px solid #f5f5f4;">
+            <button type="button" class="btn" style="width: 100%; background: #dc2626; box-shadow: none;" onclick="signOutUser()">
+                🚪 Sign Out
+            </button>
+        </div>
+    </aside>
+
     <div class="top-bar">
-        <a href="index.html" class="brand-tag">❖ AR/VR-BASED MUSEUM &amp; HERITAGE MANAGEMENT SYSTEM</a>
+        <div class="top-bar-left">
+            <!-- Three-line Hamburger Menu Button -->
+            <button type="button" class="hamburger-btn" onclick="openNavDrawer()" title="Open Explorer Menu" aria-label="Open Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <a href="index.html" class="brand-tag">❖ AR/VR-BASED MUSEUM &amp; HERITAGE MANAGEMENT SYSTEM</a>
+        </div>
         <div class="user-controls" id="authControls"></div>
     </div>
 
@@ -298,12 +487,18 @@
         <div class="gallery-nav">
             <a href="vr-gallery.html" class="btn">🏛️ Enter 360° Virtual Gallery (WebVR)</a>
             <a href="book-tour.html" id="bookTourNavBtn" class="btn btn-secondary" style="display: none;">📅 Book Virtual Tour</a>
+            <a href="analytics.html" class="btn btn-secondary">📊 Statue Charts &amp; Pie Analytics</a>
         </div>
     </header>
 
     <main>
+        <!-- Go Back Option (Appears when viewing an isolated menu feature) -->
+        <div class="go-back-bar feature-hidden" id="explorerGoBackBar">
+            <button type="button" class="btn btn-secondary" onclick="goBackExplorerView()">← Go Back</button>
+        </div>
+
         <!-- Live MySQL Analytics KPI Bar -->
-        <div class="kpi-grid">
+        <div class="kpi-grid" id="kpiSection">
             <div class="kpi-card">
                 <div class="kpi-value" id="kpi-artifacts">-</div>
                 <div class="kpi-label">Artifacts in Catalog</div>
@@ -322,20 +517,22 @@
             </div>
         </div>
 
-        <h2 class="section-heading">Artifacts on Display</h2>
+        <div id="catalogSection">
+            <h2 class="section-heading">Artifacts on Display</h2>
 
-        <!-- Search & Gallery Filter -->
-        <div class="filter-bar">
-            <input type="text" id="search-input" placeholder="Search by artifact title or origin region..." oninput="filterArtifacts()">
-            <select id="gallery-filter" onchange="filterArtifacts()">
-                <option value="">All Gallery Halls</option>
-                <option value="1">South Indian Metallurgy Hall</option>
-                <option value="2">Imperial Sculpture Court</option>
-            </select>
-        </div>
+            <!-- Search & Gallery Filter -->
+            <div class="filter-bar">
+                <input type="text" id="search-input" placeholder="Search by artifact title or origin region..." oninput="filterArtifacts()">
+                <select id="gallery-filter" onchange="filterArtifacts()">
+                    <option value="">All Gallery Halls</option>
+                    <option value="1">South Indian Metallurgy Hall</option>
+                    <option value="2">Imperial Sculpture Court</option>
+                </select>
+            </div>
 
-        <div class="grid" id="artifact-grid">
-            <p style="text-align:center; width:100%;">Loading artifacts from MySQL...</p>
+            <div class="grid" id="artifact-grid">
+                <p style="text-align:center; width:100%;">Loading artifacts from MySQL...</p>
+            </div>
         </div>
     </main>
 
@@ -345,6 +542,49 @@
             localStorage.removeItem('museum_admin');
             sessionStorage.clear();
             window.location.replace('welcome.html');
+        }
+
+        function openNavDrawer() {
+            document.getElementById('sideNav').classList.add('open');
+            document.getElementById('drawerBackdrop').classList.add('open');
+        }
+
+        function closeNavDrawer() {
+            document.getElementById('sideNav').classList.remove('open');
+            document.getElementById('drawerBackdrop').classList.remove('open');
+        }
+
+        function selectExplorerView(viewKey, clickedBtn) {
+            document.querySelectorAll('.side-nav .nav-item[data-view]').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if (clickedBtn) clickedBtn.classList.add('active');
+
+            const kpiSection = document.getElementById('kpiSection');
+            const catalogSection = document.getElementById('catalogSection');
+            const backBar = document.getElementById('explorerGoBackBar');
+
+            if (viewKey === 'catalog') {
+                kpiSection.classList.add('feature-hidden');
+                catalogSection.classList.remove('feature-hidden');
+                backBar.classList.remove('feature-hidden');
+            } else if (viewKey === 'kpis') {
+                kpiSection.classList.remove('feature-hidden');
+                catalogSection.classList.add('feature-hidden');
+                backBar.classList.remove('feature-hidden');
+            }
+
+            closeNavDrawer();
+        }
+
+        function goBackExplorerView() {
+            document.querySelectorAll('.side-nav .nav-item[data-view]').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('kpiSection').classList.remove('feature-hidden');
+            document.getElementById('catalogSection').classList.remove('feature-hidden');
+            document.getElementById('explorerGoBackBar').classList.add('feature-hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         const currentVisitor = JSON.parse(localStorage.getItem('museum_visitor') || 'null');
@@ -414,6 +654,8 @@
                 const urlParams = new URLSearchParams(window.location.search);
                 const initialQ = urlParams.get('q') || '';
                 if (initialQ) {
+                    const catalogBtn = document.querySelector('.side-nav .nav-item[data-view="catalog"]');
+                    selectExplorerView('catalog', catalogBtn);
                     document.getElementById('search-input').value = initialQ;
                     return filterArtifacts();
                 }

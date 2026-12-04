@@ -2,16 +2,25 @@ const express = require('express');
 const mysql = require('mysql2/promise');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const { validate } = require('deep-email-validator');
+const XLSX = require('xlsx');
 require('dotenv').config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Prevent browser Back-Forward Cache (bfcache) on all HTML pages so Back button cannot bypass logout
+// Ensure admin Excel export directory exists
+const EXPORTS_DIR = path.join(__dirname, 'exports');
+if (!fs.existsSync(EXPORTS_DIR)) {
+    fs.mkdirSync(EXPORTS_DIR, { recursive: true });
+}
+
+// Prevent browser Back-Forward Cache (bfcache) on all HTML pages
 app.use((req, res, next) => {
     if (req.path.endsWith('.html') || req.path === '/') {
         res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
@@ -19,6 +28,22 @@ app.use((req, res, next) => {
         res.set('Expires', '0');
     }
     next();
+});
+
+// Expose laptop LAN/Hotspot IPv4 address so mobile QR codes never point to localhost
+app.get('/api/network-info', (req, res) => {
+    const interfaces = os.networkInterfaces();
+    let lanIp = 'localhost';
+    for (const name of Object.keys(interfaces)) {
+        for (const iface of interfaces[name]) {
+            if (iface.family === 'IPv4' && !iface.internal) {
+                lanIp = iface.address;
+                break;
+            }
+        }
+        if (lanIp !== 'localhost') break;
+    }
+    res.json({ ip: lanIp, port: process.env.PORT || 3000 });
 });
 
 // Serve welcome.html as the default landing page before login
@@ -39,6 +64,56 @@ const pool = mysql.createPool({
     waitForConnections: true,
     connectionLimit: 10
 });
+
+// Helper: Sync MySQL Virtual_Tours and FEEDBACK tables into Excel (.xlsx) files for Admin
+async function syncAdminExcelFiles() {
+    try {
+        // 1. Sync Virtual Tours Excel (uses SELECT t.* to safely support booking_id or tour_id)
+        const [tours] = await pool.query(`
+            SELECT t.*,
+                   v.full_name AS 'Visitor Name',
+                   v.email AS 'Email',
+                   g.gallery_name AS 'Gallery'
+            FROM Virtual_Tours t
+            LEFT JOIN Visitors v ON t.visitor_id = v.visitor_id
+            LEFT JOIN Galleries g ON t.gallery_id = g.gallery_id
+        `);
+        const formattedTours = tours.reverse().map((t, index) => ({
+            'Booking ID': t.booking_id || t.tour_id || t.id || (tours.length - index),
+            'Visitor Name': t['Visitor Name'] || 'Guest',
+            'Email': t['Email'] || '',
+            'Gallery': t['Gallery'] || '',
+            'Tour Date': t.tour_date ? new Date(t.tour_date).toISOString().split('T')[0] : '',
+            'Time Slot': t.tour_slot || 'Morning',
+            'Status': t.status || 'CONFIRMED'
+        }));
+        const tourWb = XLSX.utils.book_new();
+        const tourWs = XLSX.utils.json_to_sheet(formattedTours.length ? formattedTours : [{ Message: 'No tours booked yet' }]);
+        XLSX.utils.book_append_sheet(tourWb, tourWs, 'Virtual_Tours');
+        XLSX.writeFile(tourWb, path.join(EXPORTS_DIR, 'virtual_tours.xlsx'));
+
+        // 2. Sync Visitor Feedback Excel
+        const [feedbacks] = await pool.query(`
+            SELECT f.feedback_id AS 'Feedback ID',
+                   a.title AS 'Artifact / Statue',
+                   v.full_name AS 'Visitor Name',
+                   v.email AS 'Email',
+                   f.rating AS 'Rating (1-5)',
+                   f.comment AS 'Review Comment',
+                   DATE_FORMAT(f.submitted_at, '%Y-%m-%d %H:%i:%s') AS 'Submitted At'
+            FROM FEEDBACK f
+            LEFT JOIN Artifacts a ON f.artifact_id = a.artifact_id
+            LEFT JOIN Visitors v ON f.visitor_id = v.visitor_id
+            ORDER BY f.feedback_id DESC
+        `);
+        const fbWb = XLSX.utils.book_new();
+        const fbWs = XLSX.utils.json_to_sheet(feedbacks.length ? feedbacks : [{ Message: 'No feedback submitted yet' }]);
+        XLSX.utils.book_append_sheet(fbWb, fbWs, 'Visitor_Feedback');
+        XLSX.writeFile(fbWb, path.join(EXPORTS_DIR, 'visitor_feedback.xlsx'));
+    } catch (err) {
+        console.error('Excel sync error:', err.message);
+    }
+}
 
 // Gmail SMTP Transporter (Sender account only)
 const transporter = nodemailer.createTransport({
@@ -68,7 +143,7 @@ function verifyPassword(password, storedHash) {
     return crypto.timingSafeEqual(hashBuffer, keyBuffer);
 }
 
-// Real Domain & Format Verification (OTP proves actual inbox ownership; validateSMTP disabled to avoid ISP port 25 blocks)
+// Real Domain & Format Verification
 async function verifyGenuineEmail(email) {
     const result = await validate({
         email: email,
@@ -103,23 +178,19 @@ app.post('/api/visitors/send-otp', async (req, res) => {
     const cleanEmail = (email || '').trim().toLowerCase();
 
     try {
-        // Check if already registered in MySQL
         const [existing] = await pool.query('SELECT * FROM Visitors WHERE email = ?', [cleanEmail]);
         if (existing.length > 0) {
             return res.status(400).json({ success: false, error: 'This email is already registered. Please switch to Member Login.' });
         }
 
-        // Validate email format, typos, disposable domains & MX records
         const check = await verifyGenuineEmail(cleanEmail);
         if (!check.valid) {
             return res.status(400).json({ success: false, error: check.error });
         }
 
-        // Generate 6-digit OTP valid for 5 minutes
         const otp = Math.floor(100000 + Math.random() * 900000).toString();
         otpStore.set(cleanEmail, { otp, expiresAt: Date.now() + 5 * 60 * 1000 });
 
-        // Send OTP directly to the user's entered email address
         await transporter.sendMail({
             from: `"AR/VR-Based Museum & Heritage Management System" <${process.env.SMTP_EMAIL}>`,
             to: cleanEmail,
@@ -270,7 +341,7 @@ app.get('/api/artifacts/:id', async (req, res) => {
     }
 });
 
-// --- ADMIN CRUD & CONSERVATION LOGS ---
+// --- ADMIN CRUD, CONSERVATION LOGS & EXCEL EXPORTS ---
 app.post('/api/admin/artifacts', async (req, res) => {
     const { title, origin_region, discovery_year, era_id, gallery_id, file_path, scale_factor } = req.body;
     try {
@@ -342,13 +413,49 @@ app.get('/api/admin/overview', async (req, res) => {
             LEFT JOIN FEEDBACK f ON a.artifact_id = f.artifact_id
             GROUP BY g.gallery_id, g.gallery_name
         `);
-        res.json({ logs, galleryStats });
+        const [rawTours] = await pool.query(`
+            SELECT t.*, v.full_name, v.email, g.gallery_name
+            FROM Virtual_Tours t
+            LEFT JOIN Visitors v ON t.visitor_id = v.visitor_id
+            LEFT JOIN Galleries g ON t.gallery_id = g.gallery_id
+        `);
+        const tours = rawTours.reverse().slice(0, 25).map((t, idx) => ({
+            tour_id: t.booking_id || t.tour_id || t.id || (rawTours.length - idx),
+            full_name: t.full_name,
+            email: t.email,
+            gallery_name: t.gallery_name,
+            tour_date: t.tour_date ? new Date(t.tour_date).toISOString().split('T')[0] : '',
+            tour_slot: t.tour_slot || 'Morning',
+            status: t.status || 'CONFIRMED'
+        }));
+        const [feedbacks] = await pool.query(`
+            SELECT f.feedback_id, a.title AS artifact_title, v.full_name, v.email,
+                   f.rating, f.comment, DATE_FORMAT(f.submitted_at, '%Y-%m-%d %H:%i') AS submitted_at
+            FROM FEEDBACK f
+            LEFT JOIN Artifacts a ON f.artifact_id = a.artifact_id
+            LEFT JOIN Visitors v ON f.visitor_id = v.visitor_id
+            ORDER BY f.feedback_id DESC LIMIT 25
+        `);
+        res.json({ logs, galleryStats, tours, feedbacks });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
 });
 
-// --- TELEMETRY, TOURS & FEEDBACK ---
+// Download stored Excel (.xlsx) files from Admin Portal
+app.get('/api/admin/export/:type', async (req, res) => {
+    await syncAdminExcelFiles();
+    const { type } = req.params;
+    if (type === 'tours') {
+        return res.download(path.join(EXPORTS_DIR, 'virtual_tours.xlsx'), 'virtual_tours.xlsx');
+    }
+    if (type === 'feedback') {
+        return res.download(path.join(EXPORTS_DIR, 'visitor_feedback.xlsx'), 'visitor_feedback.xlsx');
+    }
+    res.status(400).json({ error: 'Invalid Excel export type' });
+});
+
+// --- TELEMETRY, TOURS & FEEDBACK (WITH AUTO EXCEL STORAGE) ---
 app.post('/api/interactions', async (req, res) => {
     const { visitor_id, artifact_id, mode, dwell_time } = req.body;
     try {
@@ -373,7 +480,11 @@ app.post('/api/tours', async (req, res) => {
         await pool.query('CALL BookVirtualTour(?, ?, ?, ?)', [
             visitorId, gallery_id, tour_date, tour_slot || 'Morning'
         ]);
-        res.json({ success: true, message: 'Virtual tour booked successfully!' });
+
+        // Automatically store updated Virtual Tours Excel file in backend/exports/virtual_tours.xlsx
+        await syncAdminExcelFiles();
+
+        res.json({ success: true, message: 'Virtual tour booked & saved to Admin Excel ledger!' });
     } catch (err) {
         res.status(400).json({ success: false, error: err.message });
     }
@@ -391,7 +502,11 @@ app.post('/api/feedback', async (req, res) => {
             'INSERT INTO FEEDBACK (artifact_id, visitor_id, rating, comment) VALUES (?, ?, ?, ?)',
             [artifact_id, visitorId, rating, comment]
         );
-        res.status(201).json({ success: true, message: 'Thank you for your feedback!' });
+
+        // Automatically store updated Feedback Excel file in backend/exports/visitor_feedback.xlsx
+        await syncAdminExcelFiles();
+
+        res.status(201).json({ success: true, message: 'Feedback saved to MySQL & Admin Excel ledger!' });
     } catch (err) {
         res.status(400).json({ success: false, error: err.message });
     }
@@ -412,23 +527,59 @@ app.get('/api/feedback/:artifactId', async (req, res) => {
     }
 });
 
+// --- ANALYTICS ENDPOINT FOR PIE CHARTS & GRAPHS ---
 app.get('/api/analytics', async (req, res) => {
     try {
-        const [topArtifacts] = await pool.query('SELECT * FROM View_Top_Artifacts LIMIT 5');
+        const [topArtifacts] = await pool.query('SELECT * FROM View_Top_Artifacts LIMIT 8');
+
+        const [mostLiked] = await pool.query(`
+            SELECT a.artifact_id,
+                   a.title,
+                   g.gallery_name,
+                   a.view_count,
+                   COUNT(f.feedback_id) AS review_count,
+                   COALESCE(ROUND(AVG(f.rating), 2), 0) AS avg_rating,
+                   COALESCE(SUM(CASE WHEN f.rating >= 4 THEN 1 ELSE 0 END), 0) AS likes_count
+            FROM Artifacts a
+            LEFT JOIN Galleries g ON a.gallery_id = g.gallery_id
+            LEFT JOIN FEEDBACK f ON a.artifact_id = f.artifact_id
+            GROUP BY a.artifact_id, a.title, g.gallery_name, a.view_count
+            ORDER BY avg_rating DESC, review_count DESC, a.view_count DESC
+            LIMIT 8
+        `);
+
+        const [galleryDistribution] = await pool.query(`
+            SELECT g.gallery_name,
+                   COALESCE(SUM(a.view_count), 0) AS total_views,
+                   COUNT(DISTINCT a.artifact_id) AS artifact_count
+            FROM Galleries g
+            LEFT JOIN Artifacts a ON g.gallery_id = a.gallery_id
+            GROUP BY g.gallery_id, g.gallery_name
+        `);
+
         const [stats] = await pool.query(`
             SELECT 
                 (SELECT COUNT(*) FROM Artifacts) AS total_artifacts,
                 (SELECT COUNT(*) FROM Visitors) AS total_visitors,
                 (SELECT COUNT(*) FROM Virtual_Tours) AS total_tours,
-                (SELECT ROUND(AVG(dwell_time_seconds), 1) FROM Interaction_Logs) AS avg_dwell_sec
+                (SELECT COUNT(*) FROM FEEDBACK) AS total_reviews,
+                (SELECT COALESCE(SUM(view_count), 0) FROM Artifacts) AS total_views,
+                (SELECT COALESCE(ROUND(AVG(dwell_time_seconds), 1), 0) FROM Interaction_Logs) AS avg_dwell_sec
         `);
-        res.json({ topArtifacts, stats: stats[0] });
+
+        res.json({
+            topArtifacts,
+            mostLiked,
+            galleryDistribution,
+            stats: stats[0]
+        });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`Museum API running at http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', async () => {
+    await syncAdminExcelFiles();
+    console.log(`Museum API running on port ${PORT} (Excel ledgers synced in backend/exports/)`);
 });
