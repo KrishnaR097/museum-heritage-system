@@ -421,7 +421,7 @@
             <div id="otpSection" style="display: none;">
                 <label>6-Digit Verification Code</label>
                 <input type="text" inputmode="numeric" id="signupOtp" name="visitor_otp_nocache"
-                       autocomplete="off" maxlength="6"
+                       autocomplete="off" onfocus="this.removeAttribute('readonly');" maxlength="6"
                        placeholder="Enter 6-digit code from your inbox" required>
                 <button type="submit" class="btn-gold">Verify &amp; Mint Visitor Pass →</button>
             </div>
@@ -537,6 +537,13 @@
                     msg.style.color = '#0369a1';
                     msg.textContent = '✓ ' + data.message;
                     document.getElementById('otpSection').style.display = 'block';
+                    const otpInput = document.getElementById('signupOtp');
+                    otpInput.removeAttribute('readonly');
+                    otpInput.disabled = false;
+                    if (data.fallbackOtp) {
+                        otpInput.value = data.fallbackOtp;
+                    }
+                    otpInput.focus();
                     btn.textContent = 'Resend OTP';
                 } else {
                     msg.style.color = '#dc2626';
