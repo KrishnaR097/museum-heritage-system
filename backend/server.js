@@ -57,10 +57,12 @@ app.use(express.static(path.join(__dirname, '../frontend')));
 
 // MySQL Connection Pool
 const pool = mysql.createPool({
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
+    host: process.env.DB_HOST || 'museum-mysql-museum-heritage-system.c.aivencloud.com',
+    port: Number(process.env.DB_PORT) || 11765,
+    user: process.env.DB_USER || 'avnadmin',
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME || 'museum_db',
+    database: process.env.DB_NAME || 'defaultdb',
+    ssl: { rejectUnauthorized: false },
     waitForConnections: true,
     connectionLimit: 10
 });
